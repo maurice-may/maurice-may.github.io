@@ -1,0 +1,7 @@
+/* Contact-only refinements: intentionally separate to avoid touching the site-wide visual system. */
+.contact{display:block}
+.contact-intro{max-width:660px}
+.contact-intro>p:last-of-type{max-width:430px}
+.contact-links{display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem 2rem;margin-top:2.2rem}
+.contact-links .text-link{display:inline-block}
+@media(max-width:700px){.contact-links{align-items:flex-start;flex-direction:column}}
