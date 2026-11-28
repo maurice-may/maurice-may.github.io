@@ -22,3 +22,31 @@ menuButton.addEventListener("click", () => { const open = nav.classList.toggle("
 nav.addEventListener("click", () => { nav.classList.remove("open"); menuButton.setAttribute("aria-expanded", "false"); });
 const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); } }), { threshold: .12 });
 document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+
+const contactForm = document.querySelector("#contact-form");
+const formStatus = document.querySelector("#form-status");
+contactForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  formStatus.className = "form-status";
+  if (contactForm.action.includes("your-form-id")) {
+    formStatus.textContent = "Form submissions are not configured yet. Add a Formspree endpoint to activate this form.";
+    formStatus.classList.add("error");
+    return;
+  }
+  const submitButton = contactForm.querySelector("button[type=submit]");
+  submitButton.disabled = true;
+  submitButton.textContent = "Sending…";
+  try {
+    const response = await fetch(contactForm.action, { method: "POST", body: new FormData(contactForm), headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("Submission failed");
+    contactForm.reset();
+    formStatus.textContent = "Thank you — your message has been sent.";
+    formStatus.classList.add("success");
+  } catch {
+    formStatus.textContent = "Something went wrong. Please try again or contact me through Instagram.";
+    formStatus.classList.add("error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML = "Send message <span aria-hidden=\"true\">↗</span>";
+  }
+});
