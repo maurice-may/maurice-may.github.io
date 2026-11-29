@@ -20,7 +20,7 @@ const portfolio = [
   {title:'Pacman Nebula', designation:'NGC 281', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cassiopeia', distance:'Approximately 9,500 light-years', description:'A star-forming cloud with dark dust silhouetted against glowing hydrogen.', image:'ngc281', thumbnail:{x:5, y:-6, scale:1.15}, exposureGroups:[{frames:42, seconds:300}], filters:dualband, imagingType:'Dualband / Narrowband', bandpass:'H-alpha + OIII · 7 nm'},
   {title:'Silver Sliver Galaxy', designation:'NGC 891', category:'Galaxies', type:'Spiral galaxy', constellation:'Andromeda', distance:'Approximately 30 million light-years', description:'An edge-on spiral galaxy bisected by a prominent lane of interstellar dust.', image:'ngc891.2', integrationSeconds:1200, integrationEstimated:true, exposureGroups:[{frames:150, framesEstimated:true, seconds:8, secondsEstimated:true}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'},
   {title:'Crescent Nebula', designation:'NGC 6888', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cygnus', distance:'Approximately 5,000 light-years', description:'Stellar winds from a massive Wolf–Rayet star shape a glowing shell of gas.', image:'ngc6888-revision', integrationSeconds:2400, exposureGroups:[{frames:120, framesEstimated:true, seconds:20, secondsEstimated:true}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'},
-  {title:'Eastern Veil Nebula', designation:'NGC 6992', category:'Supernova Remnants', type:'Supernova remnant', constellation:'Cygnus', distance:'Approximately 2,400 light-years', description:'Delicate filaments mark part of the expanding debris of an ancient stellar explosion.', image:'finalngc6992.2', thumbnail:{x:6, y:-6, scale:1.16}, exposureGroups:[{frames:60, seconds:180}], filters:dualband, imagingType:'Dualband / Narrowband', bandpass:'H-alpha + OIII · 7 nm'},
+  {title:'Eastern Veil Nebula', designation:'NGC 6992', category:'Supernova Remnants', type:'Supernova remnant', constellation:'Cygnus', distance:'Approximately 2,400 light-years', description:'Delicate filaments mark part of the expanding debris of an ancient stellar explosion.', image:'finalngc6992.2', thumbnail:{x:6, y:-6, scale:1.16}, hero:{x:50, y:50, scale:1.16, rotation:3}, exposureGroups:[{frames:60, seconds:180}], filters:dualband, imagingType:'Dualband / Narrowband', bandpass:'H-alpha + OIII · 7 nm'},
   {title:'Spiral Galaxy', designation:'NGC 7331', category:'Galaxies', type:'Spiral galaxy', constellation:'Pegasus', distance:'Approximately 40 million light-years', description:'A spiral galaxy accompanied in the sky by more distant background galaxies.', image:'ngc7331.3', integrationSeconds:1800, integrationEstimated:true, exposureGroups:[{frames:180, framesEstimated:true, seconds:10}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'}
 ].map(item => ({date:'', integrationSeconds:null, lightFrames:null, exposureSeconds:null, exposureGroups:[], nights:null, telescope:'', camera:'', mount:'', filters:'', processing:'', ...item}));
 const grid = document.querySelector('#gallery-grid'), lightbox = document.querySelector('#lightbox');
@@ -171,6 +171,37 @@ function showImage(index) {
 }
 function navigate(step) { const items = visible(), position = items.findIndex(({index}) => index === activeIndex); showImage(items[(position + step + items.length) % items.length].index); }
 renderFilters(); renderGallery();
+// Set to an image basename such as 'm31' to pin the desktop feature; null selects randomly.
+const fixedDesktopHero = null;
+const heroCandidates = portfolio.filter(item => item.hero?.eligible !== false);
+const desktopFeature = heroCandidates.find(item => item.image === fixedDesktopHero) ||
+  heroCandidates[Math.floor(Math.random() * heroCandidates.length)];
+const desktopHeroImage = document.querySelector('#desktop-hero-image');
+const desktopHeroCaption = document.querySelector('#desktop-hero-caption');
+const desktopMedia = window.matchMedia('(min-width:701px)');
+function prepareDesktopHero() {
+  if (!desktopMedia.matches || !desktopFeature || desktopHeroImage.dataset.requested) return;
+  desktopHeroImage.dataset.requested = 'true';
+  const {x = 50, y = 50, scale = 1, rotation = 0} = desktopFeature.hero || {};
+  desktopHeroImage.style.setProperty('--feature-x', `${x}%`);
+  desktopHeroImage.style.setProperty('--feature-y', `${y}%`);
+  desktopHeroImage.style.setProperty('--feature-scale', scale);
+  desktopHeroImage.style.setProperty('--feature-rotation', `${rotation}deg`);
+  desktopHeroImage.src = `assets/images/thumbnails/${desktopFeature.image}.webp`;
+  desktopHeroImage.decode().then(() => {
+    document.querySelector('#desktop-hero-meta').textContent = ['Featured object', distanceLabel(desktopFeature.distance)].filter(Boolean).join(' · ');
+    document.querySelector('#desktop-hero-title').textContent = [desktopFeature.title, desktopFeature.designation].filter(Boolean).join(' · ');
+    document.querySelector('#desktop-hero-acquisition').textContent = [integrationLabel(desktopFeature), desktopFeature.imagingType].filter(Boolean).join(' · ');
+    desktopHeroCaption.setAttribute('aria-label', `View ${desktopFeature.title}`);
+    desktopHeroImage.classList.add('is-ready'); desktopHeroCaption.hidden = false;
+  }).catch(() => { delete desktopHeroImage.dataset.requested; });
+}
+desktopMedia.addEventListener('change', prepareDesktopHero);
+prepareDesktopHero();
+desktopHeroCaption.addEventListener('click', () => {
+  if (category !== 'All') { category = 'All'; renderFilters(); renderGallery(); }
+  showImage(portfolio.indexOf(desktopFeature)); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage);
+});
 document.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
 document.querySelector('.previous').addEventListener('click', () => navigate(-1));
 document.querySelector('.next').addEventListener('click', () => navigate(1));
