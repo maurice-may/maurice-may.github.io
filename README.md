@@ -1,6 +1,12 @@
 # Astrophotography portfolio
 
-The site is static and works on GitHub Pages. The gallery data is in [script.js](./script.js); the hero uses the Eastern Veil full-size image.
+The site is static and works on GitHub Pages. The gallery data is in [script.js](./script.js); the mobile hero uses the Eastern Veil full-size image.
+
+## Desktop featured photograph
+
+One eligible portfolio entry is selected at random per page load, without a timer. Set `fixedDesktopHero` in [script.js](./script.js) to an image basename such as `'m31'` to pin an eligible photograph, or `null` for random selection. Add `hero: { eligible: false }` to an entry to exclude it. An entry may also specify `hero: { x: 50, y: 50, scale: 1.16, rotation: 3 }`: x and y are object-position percentages, scale is a multiplier, and rotation is in degrees clockwise. Combine `eligible` with those settings if needed. These settings affect only the desktop hero; mobile retains the Eastern Veil image and caption.
+
+The earlier desktop hero CSS is retained above the block marked “Editorial desktop hero” in [style.css](./style.css). To restore it manually, remove the editorial CSS block, the desktop-only `source`, `desktop-feature` element and `desktop-hero-caption` button in [index.html](./index.html), and remove the desktop-feature selection and click-handler code in [script.js](./script.js). Keep the `mobile-hero-picture` rule (`display: contents`) so the original image uses the retained CSS. Alternatively, restore these three files from the previous Git revision.
 
 ## Adding a photograph
 

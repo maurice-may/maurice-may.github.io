@@ -26,7 +26,7 @@ const portfolio = [
 const grid = document.querySelector('#gallery-grid'), lightbox = document.querySelector('#lightbox');
 const filters = document.querySelector('#gallery-filters'), viewerImage = document.querySelector('#lightbox-image');
 const imageWrap = document.querySelector('.lightbox-image-wrap'), infoButton = document.querySelector('.lightbox-info');
-let activeIndex = 0, category = 'All';
+let activeIndex = 0, category = 'All', featuredViewer = false;
 const distanceLabel = value => value ? value.replace(/^Approximately\s+/i, '') + ' away' : '';
 function formatDuration(seconds) {
   if (!Number.isFinite(seconds) || seconds <= 0) return '';
@@ -68,7 +68,7 @@ function renderGallery() {
     const detail = document.createElement('p'); detail.textContent = [item.designation, distanceLabel(item.distance)].filter(Boolean).join(' · ');
     const title = document.createElement('h3'); title.textContent = item.title; caption.append(detail, title);
     const arrow = document.createElement('span'); arrow.className = 'view'; arrow.setAttribute('aria-hidden','true'); arrow.textContent = '↗';
-    button.append(img, caption, arrow); button.addEventListener('click', () => { showImage(index); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage); }); return button;
+    button.append(img, caption, arrow); button.addEventListener('click', () => { featuredViewer = false; showImage(index); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage); }); return button;
   }));
 }
 // Transform only the photograph. The controls and information stay fixed.
@@ -169,7 +169,7 @@ function showImage(index) {
   renderFields(acquisitionList, [['Exposures',groups],['Estimated stacked frames',item.stackedFrames && `~${item.stackedFrames.toLocaleString('en-US')}`],['Filter',item.filters],['Imaging type',item.imagingType],['Bandpass',item.bandpass],['Guiding',item.guiding],['Technique',item.technique],['Acquisition date',item.date],['Imaging nights',item.nights],['Light frames',item.lightFrames],['Exposure duration',!lunar && formatExposure(item.exposureSeconds)],['Telescope',item.telescope],['Camera',item.camera],['Mount',item.mount],['Processing software',item.processing]]);
   acquisitionDetails.open = false; acquisitionDetails.hidden = !acquisitionList.childElementCount;
 }
-function navigate(step) { const items = visible(), position = items.findIndex(({index}) => index === activeIndex); showImage(items[(position + step + items.length) % items.length].index); }
+function navigate(step) { const items = featuredViewer ? portfolio.map((item, index) => ({item, index})) : visible(), position = items.findIndex(({index}) => index === activeIndex); showImage(items[(position + step + items.length) % items.length].index); }
 renderFilters(); renderGallery();
 // Set to an image basename such as 'm31' to pin the desktop feature; null selects randomly.
 const fixedDesktopHero = null;
@@ -199,7 +199,7 @@ function prepareDesktopHero() {
 desktopMedia.addEventListener('change', prepareDesktopHero);
 prepareDesktopHero();
 desktopHeroCaption.addEventListener('click', () => {
-  if (category !== 'All') { category = 'All'; renderFilters(); renderGallery(); }
+  featuredViewer = true;
   showImage(portfolio.indexOf(desktopFeature)); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage);
 });
 document.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
