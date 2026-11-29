@@ -6,6 +6,7 @@ const portfolio = [
   {title:'Dumbbell Nebula', designation:'M27', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Vulpecula', distance:'Approximately 1,300 light-years', description:'A shell of gas shed by a dying star, illuminated by its hot central remnant.', image:'m27-kontrast'},
   {title:'Andromeda Galaxy', designation:'M31', category:'Galaxies', type:'Spiral galaxy', constellation:'Andromeda', distance:'Approximately 2.5 million light-years', description:'The nearest large spiral galaxy to the Milky Way, seen across intergalactic space.', image:'m31'},
   {title:'Triangulum Galaxy', designation:'M33', category:'Galaxies', type:'Spiral galaxy', constellation:'Triangulum', distance:'Approximately 2.7 million light-years', description:'A nearby spiral galaxy in the Local Group, rich in star-forming regions.', image:'m33_3'},
+  {title:'Hercules Globular Cluster', designation:'M13', category:'Globular Clusters', type:'Globular cluster', constellation:'Hercules', distance:'Approximately 25,000 light-years', description:'A densely packed, ancient cluster of hundreds of thousands of stars orbiting the Milky Way.', image:'m13'},
   {title:'Pleiades', designation:'M45', category:'Reflection Nebulae and Star Clusters', type:'Open star cluster and reflection nebula', constellation:'Taurus', distance:'Approximately 440 light-years', description:'Young stars shine through interstellar dust that reflects their blue light.', image:'third_m45'},
   {title:'Ring Nebula', designation:'M57', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Lyra', distance:'Approximately 2,500 light-years', description:'An expanding shell of gas illuminated by the hot remnant of a Sun-like star.', image:'m57.2'},
   {title:'Mineral Moon', designation:'', category:'Lunar Photography', type:'Natural satellite', constellation:'', distance:'Approximately 384,400 km', description:'Subtle colours across the lunar surface reveal differences in the composition of its rocks.', image:'grau'},
@@ -14,11 +15,24 @@ const portfolio = [
   {title:'Crescent Nebula', designation:'NGC 6888', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cygnus', distance:'Approximately 5,000 light-years', description:'Stellar winds from a massive Wolf–Rayet star shape a glowing shell of gas.', image:'ngc6888-revision'},
   {title:'Eastern Veil Nebula', designation:'NGC 6992', category:'Supernova Remnants', type:'Supernova remnant', constellation:'Cygnus', distance:'Approximately 2,400 light-years', description:'Delicate filaments mark part of the expanding debris of an ancient stellar explosion.', image:'finalngc6992.2'},
   {title:'Spiral Galaxy', designation:'NGC 7331', category:'Galaxies', type:'Spiral galaxy', constellation:'Pegasus', distance:'Approximately 40 million light-years', description:'A spiral galaxy accompanied in the sky by more distant background galaxies.', image:'ngc7331.3'}
-].map(item => ({date:'', integration:'', exposures:'', exposureDuration:'', telescope:'', camera:'', mount:'', filters:'', processing:'', ...item}));
+].map(item => ({date:'', integrationSeconds:null, lightFrames:null, exposureSeconds:null, exposureGroups:[], nights:null, telescope:'', camera:'', mount:'', filters:'', processing:'', ...item}));
 const grid = document.querySelector('#gallery-grid'), lightbox = document.querySelector('#lightbox');
 const filters = document.querySelector('#gallery-filters'), viewerImage = document.querySelector('#lightbox-image');
-const imageWrap = document.querySelector('.lightbox-image-wrap'), zoom = document.querySelector('#lightbox-zoom');
+const imageWrap = document.querySelector('.lightbox-image-wrap'), infoButton = document.querySelector('.lightbox-info');
 let activeIndex = 0, category = 'All';
+const distanceLabel = value => value ? value.replace(/^Approximately\s+/i, '') + ' away' : '';
+function formatDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '';
+  const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds % 3600 / 60), remainder = seconds % 60;
+  return [hours && `${hours} h`, minutes && `${minutes} min`, remainder && `${remainder} s`].filter(Boolean).join(' ');
+}
+function integrationTime(item) {
+  if (Number.isFinite(item.integrationSeconds) && item.integrationSeconds > 0) return item.integrationSeconds;
+  const groupTime = g => Number.isFinite(g.integrationSeconds) && g.integrationSeconds > 0 ? g.integrationSeconds : Number.isFinite(g.frames) && g.frames > 0 && Number.isFinite(g.seconds) && g.seconds > 0 ? g.frames * g.seconds : null;
+  if (item.exposureGroups.length && item.exposureGroups.every(g => groupTime(g) !== null))
+    return item.exposureGroups.reduce((sum, g) => sum + groupTime(g), 0);
+  return Number.isFinite(item.lightFrames) && item.lightFrames > 0 && Number.isFinite(item.exposureSeconds) && item.exposureSeconds > 0 ? item.lightFrames * item.exposureSeconds : null;
+}
 const visible = () => portfolio.map((item, index) => ({item, index})).filter(({item}) => category === 'All' || item.category === category);
 function renderFilters() {
   filters.replaceChildren(...['All', ...new Set(portfolio.map(item => item.category))].map(name => {
@@ -33,32 +47,115 @@ function renderGallery() {
     button.setAttribute('aria-label', `View ${item.title}`);
     const img = document.createElement('img'); img.src = `assets/images/thumbnails/${item.image}.webp`; img.alt = item.title; img.loading = 'lazy'; img.decoding = 'async';
     const caption = document.createElement('span'); caption.className = 'gallery-caption';
-    const detail = document.createElement('p'); detail.textContent = [item.designation, item.distance].filter(Boolean).join(' · ');
+    const detail = document.createElement('p'); detail.textContent = [item.designation, distanceLabel(item.distance)].filter(Boolean).join(' · ');
     const title = document.createElement('h3'); title.textContent = item.title; caption.append(detail, title);
     const arrow = document.createElement('span'); arrow.className = 'view'; arrow.setAttribute('aria-hidden','true'); arrow.textContent = '↗';
-    button.append(img, caption, arrow); button.addEventListener('click', () => { showImage(index); lightbox.showModal(); }); return button;
+    button.append(img, caption, arrow); button.addEventListener('click', () => { showImage(index); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage); }); return button;
   }));
 }
+// Transform only the photograph. The controls and information stay fixed.
+let scale = 1, panX = 0, panY = 0, fitWidth = 0, fitHeight = 0, maxScale = 1, infoVisible = true;
+const pointers = new Map();
+let gesture = null, lastTap = 0;
+function updateInfo() {
+  const shown = infoVisible && scale <= 1.001;
+  lightbox.classList.toggle('info-hidden', !shown);
+  infoButton.setAttribute('aria-pressed', String(infoVisible));
+  infoButton.setAttribute('aria-label', infoVisible ? 'Hide image information' : 'Show image information');
+}
+function drawImage() {
+  const bounds = imageWrap.getBoundingClientRect();
+  const limitX = Math.max(0, (fitWidth * scale - bounds.width) / 2);
+  const limitY = Math.max(0, (fitHeight * scale - bounds.height) / 2);
+  panX = Math.max(-limitX, Math.min(limitX, panX)); panY = Math.max(-limitY, Math.min(limitY, panY));
+  viewerImage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+  imageWrap.classList.toggle('is-zoomed', scale > 1.001); updateInfo();
+}
+function resetView() { scale = 1; panX = 0; panY = 0; pointers.clear(); gesture = null; drawImage(); }
+function fitImage() {
+  if (!viewerImage.naturalWidth || !lightbox.open) return;
+  const rect = imageWrap.getBoundingClientRect();
+  const fit = Math.min(rect.width / viewerImage.naturalWidth, rect.height / viewerImage.naturalHeight, 1);
+  fitWidth = viewerImage.naturalWidth * fit; fitHeight = viewerImage.naturalHeight * fit;
+  maxScale = Math.max(1, 1 / fit);
+  viewerImage.style.width = `${fitWidth}px`; viewerImage.style.height = `${fitHeight}px`;
+  resetView();
+}
+function zoomAt(nextScale, clientX, clientY) {
+  const rect = imageWrap.getBoundingClientRect(), x = clientX - rect.left - rect.width / 2, y = clientY - rect.top - rect.height / 2;
+  const next = Math.max(1, Math.min(maxScale, nextScale)), ratio = next / scale;
+  panX = x - (x - panX) * ratio; panY = y - (y - panY) * ratio; scale = next; drawImage();
+}
+imageWrap.addEventListener('wheel', event => { event.preventDefault(); zoomAt(scale * Math.exp(-event.deltaY * .0015), event.clientX, event.clientY); }, {passive:false});
+imageWrap.addEventListener('dblclick', event => { event.preventDefault(); resetView(); });
+imageWrap.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  imageWrap.setPointerCapture(event.pointerId); pointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+  const points = [...pointers.values()];
+  if (points.length === 1) gesture = {x:event.clientX, y:event.clientY, panX, panY, moved:false};
+  else if (points.length === 2) gesture = {distance:Math.hypot(points[0].x-points[1].x, points[0].y-points[1].y)};
+});
+imageWrap.addEventListener('pointermove', event => {
+  if (!pointers.has(event.pointerId)) return;
+  const previous = pointers.get(event.pointerId); pointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+  const points = [...pointers.values()];
+  if (points.length === 1 && gesture && 'x' in gesture) {
+    const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+    if (Math.abs(dx) + Math.abs(dy) > 5) gesture.moved = true;
+    panX = gesture.panX + dx; panY = gesture.panY + dy; drawImage();
+  } else if (points.length === 2 && gesture && 'distance' in gesture) {
+    const other = points.find(p => p !== pointers.get(event.pointerId));
+    const oldMidX = (previous.x + other.x) / 2, oldMidY = (previous.y + other.y) / 2;
+    const midX = (event.clientX + other.x) / 2, midY = (event.clientY + other.y) / 2;
+    panX += midX - oldMidX; panY += midY - oldMidY;
+    const distance = Math.hypot(points[0].x-points[1].x, points[0].y-points[1].y);
+    if (gesture.distance > 0) zoomAt(scale * distance / gesture.distance, midX, midY);
+    gesture.distance = distance;
+  }
+});
+function endPointer(event) {
+  if (!pointers.has(event.pointerId)) return;
+  const isTap = event.pointerType === 'touch' && pointers.size === 1 && gesture && 'moved' in gesture && !gesture.moved;
+  pointers.delete(event.pointerId);
+  if (isTap) { const now = Date.now(); if (now - lastTap < 350) { resetView(); lastTap = 0; } else lastTap = now; }
+  const remaining = [...pointers.values()][0];
+  gesture = remaining ? {x:remaining.x, y:remaining.y, panX, panY, moved:true} : null;
+}
+imageWrap.addEventListener('pointerup', endPointer); imageWrap.addEventListener('pointercancel', endPointer);
+viewerImage.addEventListener('load', fitImage);
+window.addEventListener('resize', () => { if (lightbox.open) fitImage(); });
+infoButton.addEventListener('click', () => { infoVisible = !infoVisible; updateInfo(); });
 function showImage(index) {
-  activeIndex = index; const item = portfolio[index]; imageWrap.classList.remove('zoomed'); zoom.setAttribute('aria-pressed','false'); zoom.textContent = 'Zoom in';
+  activeIndex = index; const item = portfolio[index]; resetView(); infoVisible = true; updateInfo();
   viewerImage.src = `assets/images/full/${item.image}.webp`; viewerImage.alt = item.title;
+  lightbox.setAttribute('aria-label', item.title);
   document.querySelector('#lightbox-title').textContent = item.title;
   document.querySelector('#lightbox-designation').textContent = [item.designation, item.type].filter(Boolean).join(' · ');
   document.querySelector('#lightbox-description').textContent = item.description;
-  const fields = [['Constellation',item.constellation],['Distance',item.distance],['Acquisition date',item.date],['Integration',item.integration],['Exposures',item.exposures],['Exposure duration',item.exposureDuration],['Telescope',item.telescope],['Camera',item.camera],['Mount',item.mount],['Filters',item.filters],['Processing',item.processing]];
+  const groups = item.exposureGroups.map(g => [g.filter, [g.frames && g.seconds && `${g.frames} × ${formatDuration(g.seconds)}`, formatDuration(g.integrationSeconds)].filter(Boolean).join(' / ')].filter(Boolean).join(': ')).filter(Boolean).join(' · ');
+  const fields = [['Total integration',formatDuration(integrationTime(item))],['Constellation',item.constellation],['Distance',distanceLabel(item.distance)],['Acquisition date',item.date],['Imaging nights',item.nights],['Light frames',item.lightFrames],['Exposure duration',formatDuration(item.exposureSeconds)],['Exposures by filter',groups],['Telescope',item.telescope],['Camera',item.camera],['Mount',item.mount],['Filters',item.filters],['Processing software',item.processing]];
   document.querySelector('#lightbox-specs').replaceChildren(...fields.filter(([,value]) => value).map(([label,value]) => {
     const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; div.append(dt,dd); return div;
   }));
 }
 function navigate(step) { const items = visible(), position = items.findIndex(({index}) => index === activeIndex); showImage(items[(position + step + items.length) % items.length].index); }
 renderFilters(); renderGallery();
-zoom.addEventListener('click', () => { const enabled = imageWrap.classList.toggle('zoomed'); zoom.setAttribute('aria-pressed', String(enabled)); zoom.textContent = enabled ? 'Zoom out' : 'Zoom in'; });
 document.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
 document.querySelector('.previous').addEventListener('click', () => navigate(-1));
 document.querySelector('.next').addEventListener('click', () => navigate(1));
 lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
-lightbox.addEventListener('close', () => { viewerImage.removeAttribute('src'); });
-document.addEventListener('keydown', event => { if (!lightbox.open) return; if (event.key === 'ArrowLeft') navigate(-1); if (event.key === 'ArrowRight') navigate(1); });
+lightbox.addEventListener('close', () => { viewerImage.removeAttribute('src'); document.body.classList.remove('viewer-open'); resetView(); });
+document.addEventListener('keydown', event => {
+  if (!lightbox.open) return;
+  if (event.key === 'Escape') { event.preventDefault(); lightbox.close(); }
+  else if (event.key === 'ArrowLeft') navigate(-1);
+  else if (event.key === 'ArrowRight') navigate(1);
+  else if (['+', '=', '-', '0'].includes(event.key)) {
+    event.preventDefault();
+    if (event.key === '0') resetView();
+    else { const r = imageWrap.getBoundingClientRect(); zoomAt(scale * (event.key === '-' ? 1 / 1.2 : 1.2), r.left + r.width / 2, r.top + r.height / 2); }
+  }
+});
 document.querySelector('#year').textContent = new Date().getFullYear();
 const menuButton = document.querySelector('.menu-toggle'), nav = document.querySelector('.site-nav');
 menuButton.addEventListener('click', () => { const open = nav.classList.toggle('open'); menuButton.setAttribute('aria-expanded', open); });
