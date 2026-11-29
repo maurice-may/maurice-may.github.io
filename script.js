@@ -2,7 +2,7 @@
 // Personal acquisition fields remain empty until supplied for each photograph.
 const portfolio = [
   {title:'Heart Nebula', designation:'IC 1805', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cassiopeia', distance:'Approximately 7,500 light-years', description:'A cloud of ionized gas and dust surrounding young stars in the Milky Way.', image:'ic1805_hoo'},
-  {title:'Nebula — identification pending', designation:'', category:'Emission Nebulae', type:'Emission nebula', constellation:'', distance:'', description:'', image:'neuedarks'},
+  {title:'Soul Nebula', designation:'IC 1848', category:'Emission Nebulae', type:'Emission nebula and star cluster', constellation:'Cassiopeia', distance:'Approximately 7,500 light-years', description:'A star-forming region of glowing gas and young stars, neighbouring the Heart Nebula.', image:'neuedarks'},
   {title:'Dumbbell Nebula', designation:'M27', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Vulpecula', distance:'Approximately 1,300 light-years', description:'A shell of gas shed by a dying star, illuminated by its hot central remnant.', image:'m27-kontrast'},
   {title:'Andromeda Galaxy', designation:'M31', category:'Galaxies', type:'Spiral galaxy', constellation:'Andromeda', distance:'Approximately 2.5 million light-years', description:'The nearest large spiral galaxy to the Milky Way, seen across intergalactic space.', image:'m31'},
   {title:'Triangulum Galaxy', designation:'M33', category:'Galaxies', type:'Spiral galaxy', constellation:'Triangulum', distance:'Approximately 2.7 million light-years', description:'A nearby spiral galaxy in the Local Group, rich in star-forming regions.', image:'m33_3'},
