@@ -14,13 +14,16 @@ The converter applies EXIF orientation, preserves embedded ICC profiles when pre
 
 ## Acquisition metadata
 
-Each entry can include `integrationSeconds`, `lightFrames`, `exposureSeconds`, `date`, `nights`, `telescope`, `camera`, `mount`, `filters` and `processing`. Leave unknown values empty. Durations are stored in seconds and formatted for display. If a total is not specified, the viewer calculates it from light-frame count and exposure duration, or from complete exposure groups. For mixed durations or filters, for example:
+Find the object in the `portfolio` array in [script.js](./script.js), for example by searching for `NGC 281`. Each `exposureGroups` entry represents light frames from one session or exposure setting. `frames` is the number of light frames, and `seconds` is the duration of each frame in seconds. Change those numbers to correct an existing session, or add another group for a new session. The viewer sums confirmed groups automatically; calibration frames must not be included.
 
 ```js
+// Pacman Nebula: the second session below is hypothetical.
 exposureGroups: [
-  { filter: 'H-alpha', frames: 60, seconds: 180 },
-  { filter: 'OIII', integrationSeconds: 7200 }
+  { frames: 42, seconds: 300 },
+  { frames: 24, seconds: 300 }
 ]
 ```
 
-These numbers illustrate the structure, not actual acquisition data. An explicitly supplied `integrationSeconds` takes precedence; incomplete groups are not used to infer a total.
+This would show 5 h 30 min. An `integrationSeconds` value overrides the calculated total, so use it for an independently known total when frame details are uncertain; update or remove that override when adding sessions. Mark an estimated total with `integrationEstimated: true`. Within a group, use `framesEstimated: true` or `secondsEstimated: true` for estimated values. For ranges, the Ring Nebula demonstrates `integrationRange: [600, 900]` in seconds and `framesRange: [30, 45]`. Estimated or incomplete groups do not produce an exact calculated total.
+
+Optional fields include `date`, `nights`, `telescope`, `camera`, `mount`, `filters`, `imagingType`, `bandpass`, `guiding` and `processing`. Unknown fields are hidden. The Mineral Moon uses `capturedFrames`, `exposureSeconds` (0.003 means 3 ms), `stackingPercent` and `stackedFrames` instead of a deep-sky integration total.

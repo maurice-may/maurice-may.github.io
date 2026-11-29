@@ -1,20 +1,27 @@
 // Add a metadata entry and use the converter's output basename as image.
-// Personal acquisition fields remain empty until supplied for each photograph.
+// Acquisition: seconds for exposure and integration; each exposureGroups entry is one light-frame session.
+// Set integrationSeconds only for a known independent total; integrationEstimated marks an estimate.
+// Estimate individual group values with framesEstimated/secondsEstimated; ranges use integrationRange and framesRange.
+const broadband = 'Daystar UV/IR Cut · 2-inch';
+const dualband = 'Optolong L-eXtreme · 2-inch';
 const portfolio = [
-  {title:'Heart Nebula', designation:'IC 1805', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cassiopeia', distance:'Approximately 7,500 light-years', description:'A cloud of ionized gas and dust surrounding young stars in the Milky Way.', image:'ic1805_hoo'},
-  {title:'Soul Nebula', designation:'IC 1848', category:'Emission Nebulae', type:'Emission nebula and star cluster', constellation:'Cassiopeia', distance:'Approximately 7,500 light-years', description:'A star-forming region of glowing gas and young stars, neighbouring the Heart Nebula.', image:'neuedarks', thumbnail:{x:5, y:-6, scale:1.15}},
-  {title:'Dumbbell Nebula', designation:'M27', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Vulpecula', distance:'Approximately 1,300 light-years', description:'A shell of gas shed by a dying star, illuminated by its hot central remnant.', image:'m27-kontrast'},
-  {title:'Andromeda Galaxy', designation:'M31', category:'Galaxies', type:'Spiral galaxy', constellation:'Andromeda', distance:'Approximately 2.5 million light-years', description:'The nearest large spiral galaxy to the Milky Way, seen across intergalactic space.', image:'m31'},
-  {title:'Triangulum Galaxy', designation:'M33', category:'Galaxies', type:'Spiral galaxy', constellation:'Triangulum', distance:'Approximately 2.7 million light-years', description:'A nearby spiral galaxy in the Local Group, rich in star-forming regions.', image:'m33_3'},
-  {title:'Hercules Globular Cluster', designation:'M13', category:'Globular Clusters', type:'Globular cluster', constellation:'Hercules', distance:'Approximately 25,000 light-years', description:'A densely packed, ancient cluster of hundreds of thousands of stars orbiting the Milky Way.', image:'m13'},
-  {title:'Pleiades', designation:'M45', category:'Reflection Nebulae and Star Clusters', type:'Open star cluster and reflection nebula', constellation:'Taurus', distance:'Approximately 440 light-years', description:'Young stars shine through interstellar dust that reflects their blue light.', image:'third_m45'},
-  {title:'Ring Nebula', designation:'M57', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Lyra', distance:'Approximately 2,500 light-years', description:'An expanding shell of gas illuminated by the hot remnant of a Sun-like star.', image:'m57.2'},
-  {title:'Mineral Moon', designation:'', category:'Lunar Photography', type:'Natural satellite', constellation:'', distance:'Approximately 384,400 km', description:'Subtle colours across the lunar surface reveal differences in the composition of its rocks.', image:'grau'},
-  {title:'Pacman Nebula', designation:'NGC 281', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cassiopeia', distance:'Approximately 9,500 light-years', description:'A star-forming cloud with dark dust silhouetted against glowing hydrogen.', image:'ngc281', thumbnail:{x:5, y:-6, scale:1.15}},
-  {title:'Silver Sliver Galaxy', designation:'NGC 891', category:'Galaxies', type:'Spiral galaxy', constellation:'Andromeda', distance:'Approximately 30 million light-years', description:'An edge-on spiral galaxy bisected by a prominent lane of interstellar dust.', image:'ngc891.2'},
-  {title:'Crescent Nebula', designation:'NGC 6888', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cygnus', distance:'Approximately 5,000 light-years', description:'Stellar winds from a massive Wolf–Rayet star shape a glowing shell of gas.', image:'ngc6888-revision'},
-  {title:'Eastern Veil Nebula', designation:'NGC 6992', category:'Supernova Remnants', type:'Supernova remnant', constellation:'Cygnus', distance:'Approximately 2,400 light-years', description:'Delicate filaments mark part of the expanding debris of an ancient stellar explosion.', image:'finalngc6992.2', thumbnail:{x:6, y:-6, scale:1.16}},
-  {title:'Spiral Galaxy', designation:'NGC 7331', category:'Galaxies', type:'Spiral galaxy', constellation:'Pegasus', distance:'Approximately 40 million light-years', description:'A spiral galaxy accompanied in the sky by more distant background galaxies.', image:'ngc7331.3'}
+  {title:'Heart Nebula', designation:'IC 1805', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cassiopeia', distance:'Approximately 7,500 light-years', description:'A cloud of ionized gas and dust surrounding young stars in the Milky Way.', image:'ic1805_hoo',
+    exposureGroups:[{frames:240, seconds:15}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'},
+  {title:'Soul Nebula', designation:'IC 1848', category:'Emission Nebulae', type:'Emission nebula and star cluster', constellation:'Cassiopeia', distance:'Approximately 7,500 light-years', description:'A star-forming region of glowing gas and young stars, neighbouring the Heart Nebula.', image:'neuedarks', thumbnail:{x:5, y:-6, scale:1.15},
+    integrationSeconds:3600, integrationEstimated:true, exposureGroups:[{frames:20, framesEstimated:true, seconds:180, secondsEstimated:true}], filters:broadband, imagingType:'Broadband', guiding:'With autoguiding'},
+  {title:'Dumbbell Nebula', designation:'M27', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Vulpecula', distance:'Approximately 1,300 light-years', description:'A shell of gas shed by a dying star, illuminated by its hot central remnant.', image:'m27-kontrast',
+    integrationSeconds:60, integrationEstimated:true, exposureGroups:[{frames:12, framesEstimated:true, seconds:5}], filters:broadband, imagingType:'Broadband'},
+  {title:'Andromeda Galaxy', designation:'M31', category:'Galaxies', type:'Spiral galaxy', constellation:'Andromeda', distance:'Approximately 2.5 million light-years', description:'The nearest large spiral galaxy to the Milky Way, seen across intergalactic space.', image:'m31', exposureGroups:[{frames:1, seconds:180}], filters:broadband, imagingType:'Broadband'},
+  {title:'Triangulum Galaxy', designation:'M33', category:'Galaxies', type:'Spiral galaxy', constellation:'Triangulum', distance:'Approximately 2.7 million light-years', description:'A nearby spiral galaxy in the Local Group, rich in star-forming regions.', image:'m33_3', exposureGroups:[{frames:60, seconds:180}], filters:broadband, imagingType:'Broadband'},
+  {title:'Hercules Globular Cluster', designation:'M13', category:'Globular Clusters', type:'Globular cluster', constellation:'Hercules', distance:'Approximately 25,000 light-years', description:'A densely packed, ancient cluster of hundreds of thousands of stars orbiting the Milky Way.', image:'m13', integrationSeconds:60, exposureGroups:[{frames:12, framesEstimated:true, seconds:5, secondsEstimated:true}], filters:broadband, imagingType:'Broadband'},
+  {title:'Pleiades', designation:'M45', category:'Reflection Nebulae and Star Clusters', type:'Open star cluster and reflection nebula', constellation:'Taurus', distance:'Approximately 440 light-years', description:'Young stars shine through interstellar dust that reflects their blue light.', image:'third_m45', exposureGroups:[{frames:10, seconds:180}], filters:broadband, imagingType:'Broadband'},
+  {title:'Ring Nebula', designation:'M57', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Lyra', distance:'Approximately 2,500 light-years', description:'An expanding shell of gas illuminated by the hot remnant of a Sun-like star.', image:'m57.2', integrationRange:[600,900], exposureGroups:[{framesRange:[30,45], seconds:20}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'},
+  {title:'Mineral Moon', designation:'', category:'Lunar Photography', type:'Natural satellite', constellation:'', distance:'Approximately 384,400 km', description:'Subtle colours across the lunar surface reveal differences in the composition of its rocks.', image:'grau', capturedFrames:5000, exposureSeconds:.003, stackingPercent:85, stackedFrames:4250, filters:broadband, imagingType:'Broadband', technique:'Lunar lucky imaging'},
+  {title:'Pacman Nebula', designation:'NGC 281', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cassiopeia', distance:'Approximately 9,500 light-years', description:'A star-forming cloud with dark dust silhouetted against glowing hydrogen.', image:'ngc281', thumbnail:{x:5, y:-6, scale:1.15}, exposureGroups:[{frames:42, seconds:300}], filters:dualband, imagingType:'Dualband / Narrowband', bandpass:'H-alpha + OIII · 7 nm'},
+  {title:'Silver Sliver Galaxy', designation:'NGC 891', category:'Galaxies', type:'Spiral galaxy', constellation:'Andromeda', distance:'Approximately 30 million light-years', description:'An edge-on spiral galaxy bisected by a prominent lane of interstellar dust.', image:'ngc891.2', integrationSeconds:1200, integrationEstimated:true, exposureGroups:[{frames:150, framesEstimated:true, seconds:8, secondsEstimated:true}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'},
+  {title:'Crescent Nebula', designation:'NGC 6888', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cygnus', distance:'Approximately 5,000 light-years', description:'Stellar winds from a massive Wolf–Rayet star shape a glowing shell of gas.', image:'ngc6888-revision', integrationSeconds:2400, exposureGroups:[{frames:120, framesEstimated:true, seconds:20, secondsEstimated:true}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'},
+  {title:'Eastern Veil Nebula', designation:'NGC 6992', category:'Supernova Remnants', type:'Supernova remnant', constellation:'Cygnus', distance:'Approximately 2,400 light-years', description:'Delicate filaments mark part of the expanding debris of an ancient stellar explosion.', image:'finalngc6992.2', thumbnail:{x:6, y:-6, scale:1.16}, exposureGroups:[{frames:60, seconds:180}], filters:dualband, imagingType:'Dualband / Narrowband', bandpass:'H-alpha + OIII · 7 nm'},
+  {title:'Spiral Galaxy', designation:'NGC 7331', category:'Galaxies', type:'Spiral galaxy', constellation:'Pegasus', distance:'Approximately 40 million light-years', description:'A spiral galaxy accompanied in the sky by more distant background galaxies.', image:'ngc7331.3', integrationSeconds:1800, integrationEstimated:true, exposureGroups:[{frames:180, framesEstimated:true, seconds:10}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'}
 ].map(item => ({date:'', integrationSeconds:null, lightFrames:null, exposureSeconds:null, exposureGroups:[], nights:null, telescope:'', camera:'', mount:'', filters:'', processing:'', ...item}));
 const grid = document.querySelector('#gallery-grid'), lightbox = document.querySelector('#lightbox');
 const filters = document.querySelector('#gallery-filters'), viewerImage = document.querySelector('#lightbox-image');
@@ -26,10 +33,17 @@ function formatDuration(seconds) {
   const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds % 3600 / 60), remainder = seconds % 60;
   return [hours && `${hours} h`, minutes && `${minutes} min`, remainder && `${remainder} s`].filter(Boolean).join(' ');
 }
+const formatExposure = seconds => Number.isFinite(seconds) && seconds > 0 ? (seconds < 1 ? `${Number((seconds * 1000).toPrecision(6))} ms` : `${seconds} s`) : '';
+const estimated = (value, flag) => value ? (flag ? '~' : '') + value : '';
+function integrationLabel(item) {
+  if (item.integrationRange) return `~${item.integrationRange[0] / 60}–${item.integrationRange[1] / 60} min`;
+  return estimated(formatDuration(integrationTime(item)), item.integrationEstimated);
+}
 function integrationTime(item) {
   if (Number.isFinite(item.integrationSeconds) && item.integrationSeconds > 0) return item.integrationSeconds;
+  if (item.integrationRange) return null;
   const groupTime = g => Number.isFinite(g.integrationSeconds) && g.integrationSeconds > 0 ? g.integrationSeconds : Number.isFinite(g.frames) && g.frames > 0 && Number.isFinite(g.seconds) && g.seconds > 0 ? g.frames * g.seconds : null;
-  if (item.exposureGroups.length && item.exposureGroups.every(g => groupTime(g) !== null))
+  if (item.exposureGroups.length && item.exposureGroups.every(g => !g.framesEstimated && !g.secondsEstimated && groupTime(g) !== null))
     return item.exposureGroups.reduce((sum, g) => sum + groupTime(g), 0);
   return Number.isFinite(item.lightFrames) && item.lightFrames > 0 && Number.isFinite(item.exposureSeconds) && item.exposureSeconds > 0 ? item.lightFrames * item.exposureSeconds : null;
 }
@@ -129,6 +143,16 @@ imageWrap.addEventListener('pointerup', endPointer); imageWrap.addEventListener(
 viewerImage.addEventListener('load', fitImage);
 window.addEventListener('resize', () => { if (lightbox.open) fitImage(); });
 infoButton.addEventListener('click', () => { infoVisible = !infoVisible; updateInfo(); });
+const acquisitionDetails = document.createElement('details');
+acquisitionDetails.className = 'acquisition-details';
+const acquisitionSummary = document.createElement('summary'); acquisitionSummary.textContent = 'Acquisition details';
+const acquisitionList = document.createElement('dl'); acquisitionDetails.append(acquisitionSummary, acquisitionList);
+document.querySelector('#lightbox-details').append(acquisitionDetails);
+function renderFields(target, fields) {
+  target.replaceChildren(...fields.filter(([,value]) => value).map(([label,value]) => {
+    const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; div.append(dt,dd); return div;
+  }));
+}
 function showImage(index) {
   activeIndex = index; const item = portfolio[index]; resetView(); infoVisible = true; updateInfo();
   viewerImage.src = `assets/images/full/${item.image}.webp`; viewerImage.alt = item.title;
@@ -136,11 +160,14 @@ function showImage(index) {
   document.querySelector('#lightbox-title').textContent = item.title;
   document.querySelector('#lightbox-designation').textContent = [item.designation, item.type].filter(Boolean).join(' · ');
   document.querySelector('#lightbox-description').textContent = item.description;
-  const groups = item.exposureGroups.map(g => [g.filter, [g.frames && g.seconds && `${g.frames} × ${formatDuration(g.seconds)}`, formatDuration(g.integrationSeconds)].filter(Boolean).join(' / ')].filter(Boolean).join(': ')).filter(Boolean).join(' · ');
-  const fields = [['Total integration',formatDuration(integrationTime(item))],['Constellation',item.constellation],['Distance',distanceLabel(item.distance)],['Acquisition date',item.date],['Imaging nights',item.nights],['Light frames',item.lightFrames],['Exposure duration',formatDuration(item.exposureSeconds)],['Exposures by filter',groups],['Telescope',item.telescope],['Camera',item.camera],['Mount',item.mount],['Filters',item.filters],['Processing software',item.processing]];
-  document.querySelector('#lightbox-specs').replaceChildren(...fields.filter(([,value]) => value).map(([label,value]) => {
-    const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; div.append(dt,dd); return div;
-  }));
+  const groups = item.exposureGroups.map(g => {
+    const frames = g.framesRange ? `~${g.framesRange[0]}–${g.framesRange[1]}` : estimated(g.frames && g.frames.toLocaleString('en-US'), g.framesEstimated);
+    return [g.filter, [frames && g.seconds && `${frames} × ${estimated(formatExposure(g.seconds), g.secondsEstimated)}`, formatDuration(g.integrationSeconds)].filter(Boolean).join(' / ')].filter(Boolean).join(': ');
+  }).filter(Boolean).join(' · ');
+  const lunar = item.capturedFrames;
+  renderFields(document.querySelector('#lightbox-specs'), [['Constellation',item.constellation],['Distance',distanceLabel(item.distance)],['Total integration',integrationLabel(item)],['Captured frames',lunar && lunar.toLocaleString('en-US')],['Exposure',lunar && formatExposure(item.exposureSeconds)],['Stacked',lunar && `~${item.stackingPercent}%`]]);
+  renderFields(acquisitionList, [['Exposures',groups],['Estimated stacked frames',item.stackedFrames && `~${item.stackedFrames.toLocaleString('en-US')}`],['Filter',item.filters],['Imaging type',item.imagingType],['Bandpass',item.bandpass],['Guiding',item.guiding],['Technique',item.technique],['Acquisition date',item.date],['Imaging nights',item.nights],['Light frames',item.lightFrames],['Exposure duration',!lunar && formatExposure(item.exposureSeconds)],['Telescope',item.telescope],['Camera',item.camera],['Mount',item.mount],['Processing software',item.processing]]);
+  acquisitionDetails.open = false; acquisitionDetails.hidden = !acquisitionList.childElementCount;
 }
 function navigate(step) { const items = visible(), position = items.findIndex(({index}) => index === activeIndex); showImage(items[(position + step + items.length) % items.length].index); }
 renderFilters(); renderGallery();
