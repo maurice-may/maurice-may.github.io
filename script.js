@@ -12,7 +12,12 @@ const portfolio = [
   {title:'Dumbbell Nebula', designation:'M27', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Vulpecula', distance:'Approximately 1,300 light-years', description:'A shell of gas shed by a dying star, illuminated by its hot central remnant.', image:'m27-kontrast',
     integrationSeconds:60, integrationEstimated:true, exposureGroups:[{frames:12, framesEstimated:true, seconds:5}], filters:broadband, imagingType:'Broadband'},
   {title:'Andromeda Galaxy', designation:'M31', category:'Galaxies', type:'Spiral galaxy', constellation:'Andromeda', distance:'Approximately 2.5 million light-years', description:'The nearest large spiral galaxy to the Milky Way, seen across intergalactic space.', image:'m31', exposureGroups:[{frames:1, seconds:180}], filters:broadband, imagingType:'Broadband'},
-  {title:'Triangulum Galaxy', designation:'M33', category:'Galaxies', type:'Spiral galaxy', constellation:'Triangulum', distance:'Approximately 2.7 million light-years', description:'A nearby spiral galaxy in the Local Group, rich in star-forming regions.', image:'m33_3', exposureGroups:[{frames:60, seconds:180}], filters:broadband, imagingType:'Broadband'},
+  {title:'Triangulum Galaxy', designation:'M33', category:'Galaxies', type:'Spiral galaxy', constellation:'Triangulum', distance:'Approximately 2.7 million light-years', description:'A nearby spiral galaxy in the Local Group, rich in star-forming regions.', image:'m33_3', version:'Broadband · 2× Drizzle', exposureGroups:[{frames:60, seconds:180}], filters:broadband, imagingType:'Broadband'},
+  {title:'Triangulum Galaxy', designation:'M33', category:'Galaxies', type:'Spiral galaxy', constellation:'Triangulum', distance:'Approximately 2.7 million light-years', description:'A nearby spiral galaxy in the Local Group, with star-forming regions enhanced by additional H-alpha signal.', image:'m33-h-alpha-enhanced', version:'H-alpha Enhanced · No Drizzle',
+    exposureGroups:[{filter:'Broadband · Daystar UV/IR Cut', frames:60, seconds:180}, {filter:'Dualband (H-alpha + OIII) · Optolong L-eXtreme', frames:6, seconds:300}], lightFrames:66,
+    filters:'Daystar UV/IR Cut (broadband); Optolong L-eXtreme (dualband: H-alpha + OIII)', imagingType:'Broadband + Dualband (H-alpha signal used)',
+    date:'Broadband: previous session, exact date unknown; dualband: December 1, 2026',
+    processing:'Original non-drizzled broadband dataset (shared with the Broadband · 2× Drizzle version), enhanced with only the H-alpha signal from the additional dualband capture. No Drizzle.'},
   {title:'Hercules Globular Cluster', designation:'M13', category:'Globular Clusters', type:'Globular cluster', constellation:'Hercules', distance:'Approximately 25,000 light-years', description:'A densely packed, ancient cluster of hundreds of thousands of stars orbiting the Milky Way.', image:'m13', integrationSeconds:60, exposureGroups:[{frames:12, framesEstimated:true, seconds:5, secondsEstimated:true}], filters:broadband, imagingType:'Broadband'},
   {title:'Pleiades', designation:'M45', category:'Reflection Nebulae and Star Clusters', type:'Open star cluster and reflection nebula', constellation:'Taurus', distance:'Approximately 440 light-years', description:'Young stars shine through interstellar dust that reflects their blue light.', image:'third_m45', exposureGroups:[{frames:10, seconds:180}], filters:broadband, imagingType:'Broadband'},
   {title:'Ring Nebula', designation:'M57', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Lyra', distance:'Approximately 2,500 light-years', description:'An expanding shell of gas illuminated by the hot remnant of a Sun-like star.', image:'m57.2', integrationRange:[600,900], exposureGroups:[{framesRange:[30,45], seconds:20}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'},
@@ -58,14 +63,14 @@ function renderFilters() {
 function renderGallery() {
   grid.replaceChildren(...visible().map(({item, index}) => {
     const button = document.createElement('button'); button.className = 'gallery-card'; button.type = 'button';
-    button.setAttribute('aria-label', `View ${item.title}`);
-    const img = document.createElement('img'); img.src = `assets/images/thumbnails/${item.image}.webp`; img.alt = item.title; img.loading = 'lazy'; img.decoding = 'async';
+    button.setAttribute('aria-label', `View ${[item.title, item.version].filter(Boolean).join(' · ')}`);
+    const img = document.createElement('img'); img.src = `assets/images/thumbnails/${item.image}.webp`; img.alt = [item.title, item.version].filter(Boolean).join(' · '); img.loading = 'lazy'; img.decoding = 'async';
     if (item.thumbnail) {
       const {x = 0, y = 0, scale = 1, rotation = 0} = item.thumbnail;
       img.style.transform = `translate(${x}%, ${y}%) scale(${scale}) rotate(${rotation}deg)`;
     }
     const caption = document.createElement('span'); caption.className = 'gallery-caption';
-    const detail = document.createElement('p'); detail.textContent = [item.designation, distanceLabel(item.distance)].filter(Boolean).join(' · ');
+    const detail = document.createElement('p'); detail.textContent = [item.designation, item.version, distanceLabel(item.distance)].filter(Boolean).join(' · ');
     const title = document.createElement('h3'); title.textContent = item.title; caption.append(detail, title);
     const arrow = document.createElement('span'); arrow.className = 'view'; arrow.setAttribute('aria-hidden','true'); arrow.textContent = '↗';
     button.append(img, caption, arrow); button.addEventListener('click', () => { featuredViewer = false; showImage(index); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage); }); return button;
@@ -155,10 +160,10 @@ function renderFields(target, fields) {
 }
 function showImage(index) {
   activeIndex = index; const item = portfolio[index]; resetView(); infoVisible = true; updateInfo();
-  viewerImage.src = `assets/images/full/${item.image}.webp`; viewerImage.alt = item.title;
-  lightbox.setAttribute('aria-label', item.title);
+  viewerImage.src = `assets/images/full/${item.image}.webp`; viewerImage.alt = [item.title, item.version].filter(Boolean).join(' · ');
+  lightbox.setAttribute('aria-label', [item.title, item.version].filter(Boolean).join(' · '));
   document.querySelector('#lightbox-title').textContent = item.title;
-  document.querySelector('#lightbox-designation').textContent = [item.designation, item.type].filter(Boolean).join(' · ');
+  document.querySelector('#lightbox-designation').textContent = [item.designation, item.version, item.type].filter(Boolean).join(' · ');
   document.querySelector('#lightbox-description').textContent = item.description;
   const groups = item.exposureGroups.map(g => {
     const frames = g.framesRange ? `~${g.framesRange[0]}–${g.framesRange[1]}` : estimated(g.frames && g.frames.toLocaleString('en-US'), g.framesEstimated);
@@ -166,7 +171,7 @@ function showImage(index) {
   }).filter(Boolean).join(' · ');
   const lunar = item.capturedFrames;
   renderFields(document.querySelector('#lightbox-specs'), [['Constellation',item.constellation],['Distance',distanceLabel(item.distance)],['Total integration',integrationLabel(item)],['Captured frames',lunar && lunar.toLocaleString('en-US')],['Exposure',lunar && formatExposure(item.exposureSeconds)],['Stacked',lunar && `~${item.stackingPercent}%`]]);
-  renderFields(acquisitionList, [['Exposures',groups],['Estimated stacked frames',item.stackedFrames && `~${item.stackedFrames.toLocaleString('en-US')}`],['Filter',item.filters],['Imaging type',item.imagingType],['Bandpass',item.bandpass],['Guiding',item.guiding],['Technique',item.technique],['Acquisition date',item.date],['Imaging nights',item.nights],['Light frames',item.lightFrames],['Exposure duration',!lunar && formatExposure(item.exposureSeconds)],['Telescope',item.telescope],['Camera',item.camera],['Mount',item.mount],['Processing software',item.processing]]);
+  renderFields(acquisitionList, [['Exposures',groups],['Estimated stacked frames',item.stackedFrames && `~${item.stackedFrames.toLocaleString('en-US')}`],['Filter',item.filters],['Imaging type',item.imagingType],['Bandpass',item.bandpass],['Guiding',item.guiding],['Technique',item.technique],['Acquisition date',item.date],['Imaging nights',item.nights],['Light frames',item.lightFrames],['Exposure duration',!lunar && formatExposure(item.exposureSeconds)],['Telescope',item.telescope],['Camera',item.camera],['Mount',item.mount],['Processing',item.processing]]);
   acquisitionDetails.open = false; acquisitionDetails.hidden = !acquisitionList.childElementCount;
 }
 function navigate(step) { const items = featuredViewer ? portfolio.map((item, index) => ({item, index})) : visible(), position = items.findIndex(({index}) => index === activeIndex); showImage(items[(position + step + items.length) % items.length].index); }
@@ -190,9 +195,9 @@ function prepareDesktopHero() {
   desktopHeroImage.src = `assets/images/thumbnails/${desktopFeature.image}.webp`;
   desktopHeroImage.decode().then(() => {
     document.querySelector('#desktop-hero-meta').textContent = ['Featured object', distanceLabel(desktopFeature.distance)].filter(Boolean).join(' · ');
-    document.querySelector('#desktop-hero-title').textContent = [desktopFeature.title, desktopFeature.designation].filter(Boolean).join(' · ');
+    document.querySelector('#desktop-hero-title').textContent = [desktopFeature.title, desktopFeature.designation, desktopFeature.version].filter(Boolean).join(' · ');
     document.querySelector('#desktop-hero-acquisition').textContent = [integrationLabel(desktopFeature), desktopFeature.imagingType].filter(Boolean).join(' · ');
-    desktopHeroCaption.setAttribute('aria-label', `View ${desktopFeature.title}`);
+    desktopHeroCaption.setAttribute('aria-label', `View ${[desktopFeature.title, desktopFeature.version].filter(Boolean).join(' · ')}`);
     desktopHeroImage.classList.add('is-ready'); desktopHeroCaption.hidden = false;
   }).catch(() => { delete desktopHeroImage.dataset.requested; });
 }
