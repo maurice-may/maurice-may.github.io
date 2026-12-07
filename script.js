@@ -1,68 +1,7 @@
-// Add a metadata entry and use the converter's output basename as image.
-// Acquisition: seconds for exposure and integration; each exposureGroups entry is one light-frame session.
-// Set integrationSeconds only for a known independent total; integrationEstimated marks an estimate.
-// Estimate individual group values with framesEstimated/secondsEstimated; ranges use integrationRange and framesRange.
-const broadband = 'Daystar UV/IR Cut · 2-inch';
-const dualband = 'Optolong L-eXtreme · 2-inch';
-// Stable object IDs and revision IDs are used independently of image filenames.
-// Change primaryRevision to select the gallery, viewer and desktop feature photograph.
-const portfolioObjects = [
-  {id:'ic1805', primaryRevision:'01', title:'Heart Nebula', designation:'IC 1805', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cassiopeia', distance:'Approximately 7,500 light-years', description:'A cloud of ionized gas and dust surrounding young stars in the Milky Way.', revisions:[{id:'01', number:1, image:'ic1805_hoo',
-    exposureGroups:[{frames:240, seconds:15}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'}]},
-  {id:'ic1848', primaryRevision:'01', title:'Soul Nebula', designation:'IC 1848', category:'Emission Nebulae', type:'Emission nebula and star cluster', constellation:'Cassiopeia', distance:'Approximately 7,500 light-years', description:'A star-forming region of glowing gas and young stars, neighbouring the Heart Nebula.', revisions:[{id:'01', number:1, image:'neuedarks', thumbnail:{x:5, y:-6, scale:1.15},
-    integrationSeconds:3600, integrationEstimated:true, exposureGroups:[{frames:20, framesEstimated:true, seconds:180, secondsEstimated:true}], filters:broadband, imagingType:'Broadband', guiding:'With autoguiding'}]},
-  {id:'m27', primaryRevision:'01', title:'Dumbbell Nebula', designation:'M27', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Vulpecula', distance:'Approximately 1,300 light-years', description:'A shell of gas shed by a dying star, illuminated by its hot central remnant.', revisions:[{id:'01', number:1, image:'m27-kontrast',
-    integrationSeconds:60, integrationEstimated:true, exposureGroups:[{frames:12, framesEstimated:true, seconds:5}], filters:broadband, imagingType:'Broadband'}]},
-  {id:'m31', primaryRevision:'01', title:'Andromeda Galaxy', designation:'M31', category:'Galaxies', type:'Spiral galaxy', constellation:'Andromeda', distance:'Approximately 2.5 million light-years', description:'The nearest large spiral galaxy to the Milky Way, seen across intergalactic space.', revisions:[{id:'01', number:1, image:'m31', exposureGroups:[{frames:1, seconds:180}], filters:broadband, imagingType:'Broadband'}]},
-  {id:'m33', primaryRevision:'ha-enhanced', title:'Triangulum Galaxy', designation:'M33', category:'Galaxies', type:'Spiral galaxy', constellation:'Triangulum', distance:'Approximately 2.7 million light-years', description:'A nearby spiral galaxy in the Local Group, rich in star-forming regions.', revisions:[
-    {id:'broadband-drizzle', number:1, image:'m33_3', version:'Broadband · 2× Drizzle', exposureGroups:[{datasetId:'m33-broadband', frames:60, seconds:180}], filters:broadband, imagingType:'Broadband', processing:'2× Drizzle'},
-    {id:'ha-enhanced', number:2, revisionDescription:'A nearby spiral galaxy in the Local Group, with star-forming regions enhanced by additional H-alpha signal.', image:'m33-h-alpha-enhanced', version:'H-alpha Enhanced · No Drizzle',
-    exposureGroups:[{datasetId:'m33-broadband', filter:'Broadband · Daystar UV/IR Cut', frames:60, seconds:180}, {datasetId:'m33-dualband', filter:'Dualband (H-alpha + OIII) · Optolong L-eXtreme', frames:6, seconds:300}], lightFrames:66,
-    filters:'Daystar UV/IR Cut (broadband); Optolong L-eXtreme (dualband: H-alpha + OIII)', imagingType:'Broadband + Dualband (H-alpha signal used)',
-    date:'Broadband: previous session, exact date unknown; dualband: December 1, 2026',
-    processing:'Original non-drizzled broadband dataset (shared with the Broadband · 2× Drizzle version), enhanced with only the H-alpha signal from the additional dualband capture. No Drizzle.'}
-  ]},
-  {id:'m13', primaryRevision:'01', title:'Hercules Globular Cluster', designation:'M13', category:'Globular Clusters', type:'Globular cluster', constellation:'Hercules', distance:'Approximately 25,000 light-years', description:'A densely packed, ancient cluster of hundreds of thousands of stars orbiting the Milky Way.', revisions:[{id:'01', number:1, image:'m13', integrationSeconds:60, exposureGroups:[{frames:12, framesEstimated:true, seconds:5, secondsEstimated:true}], filters:broadband, imagingType:'Broadband'}]},
-  {id:'m45', primaryRevision:'01', title:'Pleiades', designation:'M45', category:'Reflection Nebulae and Star Clusters', type:'Open star cluster and reflection nebula', constellation:'Taurus', distance:'Approximately 440 light-years', description:'Young stars shine through interstellar dust that reflects their blue light.', revisions:[{id:'01', number:1, image:'third_m45', exposureGroups:[{frames:10, seconds:180}], filters:broadband, imagingType:'Broadband'}]},
-  {id:'m57', primaryRevision:'01', title:'Ring Nebula', designation:'M57', category:'Planetary Nebulae', type:'Planetary nebula', constellation:'Lyra', distance:'Approximately 2,500 light-years', description:'An expanding shell of gas illuminated by the hot remnant of a Sun-like star.', revisions:[{id:'01', number:1, image:'m57.2', integrationRange:[600,900], exposureGroups:[{framesRange:[30,45], seconds:20}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'}]},
-  {id:'moon', primaryRevision:'01', title:'Mineral Moon', designation:'', category:'Lunar Photography', type:'Natural satellite', constellation:'', distance:'Approximately 384,400 km', description:'Subtle colours across the lunar surface reveal differences in the composition of its rocks.', revisions:[{id:'01', number:1, image:'grau', capturedFrames:5000, exposureSeconds:.003, stackingPercent:85, stackedFrames:4250, filters:broadband, imagingType:'Broadband', technique:'Lunar lucky imaging'}]},
-  {id:'ngc281', primaryRevision:'01', title:'Pacman Nebula', designation:'NGC 281', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cassiopeia', distance:'Approximately 9,500 light-years', description:'A star-forming cloud with dark dust silhouetted against glowing hydrogen.', revisions:[{id:'01', number:1, image:'ngc281-pacman', thumbnail:{x:5, y:-6, scale:1.15}, integrationSeconds:19800, integrationEstimated:true, filters:dualband, imagingType:'Dualband', bandpass:'H-alpha + OIII'}]},
-  {id:'ngc891', primaryRevision:'01', title:'Silver Sliver Galaxy', designation:'NGC 891', category:'Galaxies', type:'Spiral galaxy', constellation:'Andromeda', distance:'Approximately 30 million light-years', description:'An edge-on spiral galaxy bisected by a prominent lane of interstellar dust.', revisions:[{id:'01', number:1, image:'ngc891.2', integrationSeconds:1200, integrationEstimated:true, exposureGroups:[{frames:150, framesEstimated:true, seconds:8, secondsEstimated:true}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'}]},
-  {id:'ngc6888', primaryRevision:'01', title:'Crescent Nebula', designation:'NGC 6888', category:'Emission Nebulae', type:'Emission nebula', constellation:'Cygnus', distance:'Approximately 5,000 light-years', description:'Stellar winds from a massive Wolf–Rayet star shape a glowing shell of gas.', revisions:[{id:'01', number:1, image:'ngc6888-revision', integrationSeconds:2400, exposureGroups:[{frames:120, framesEstimated:true, seconds:20, secondsEstimated:true}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'}]},
-  {id:'ngc6992', primaryRevision:'01', title:'Eastern Veil Nebula', designation:'NGC 6992', category:'Supernova Remnants', type:'Supernova remnant', constellation:'Cygnus', distance:'Approximately 2,400 light-years', description:'Delicate filaments mark part of the expanding debris of an ancient stellar explosion.', revisions:[{id:'01', number:1, image:'finalngc6992.2', thumbnail:{x:6, y:-6, scale:1.16}, hero:{x:50, y:50, scale:1.16, rotation:3}, exposureGroups:[{frames:60, seconds:180}], filters:dualband, imagingType:'Dualband / Narrowband', bandpass:'H-alpha + OIII · 7 nm'}]},
-  {id:'ngc7331', primaryRevision:'01', title:'Spiral Galaxy', designation:'NGC 7331', category:'Galaxies', type:'Spiral galaxy', constellation:'Pegasus', distance:'Approximately 40 million light-years', description:'A spiral galaxy accompanied in the sky by more distant background galaxies.', revisions:[{id:'01', number:1, image:'ngc7331.3', integrationSeconds:1800, integrationEstimated:true, exposureGroups:[{frames:180, framesEstimated:true, seconds:10}], filters:broadband, imagingType:'Broadband', guiding:'Without autoguiding'}]}
-];
-// Existing presentation code consumes a projection of each object's configured primary revision.
-function projectRevision(object, revisionId = object.primaryRevision) {
-  const revision = object.revisions.find(item => item.id === revisionId);
-  if (!revision) throw new Error('Invalid primary revision for ' + object.id);
-  return {date:'', integrationSeconds:null, lightFrames:null, exposureSeconds:null, exposureGroups:[], nights:null, telescope:'', camera:'', mount:'', filters:'', processing:'', ...object, ...revision, id:object.id, revisionId:revision.id, description:object.description};
-}
-const portfolio = portfolioObjects.map(object => projectRevision(object));
 const grid = document.querySelector('#gallery-grid'), lightbox = document.querySelector('#lightbox');
 const filters = document.querySelector('#gallery-filters'), viewerImage = document.querySelector('#lightbox-image');
 const imageWrap = document.querySelector('.lightbox-image-wrap'), infoButton = document.querySelector('.lightbox-info');
-let activeIndex = 0, activeRevision = '', category = 'All', featuredViewer = false, imageRequest = 0;
-const distanceLabel = value => value ? value.replace(/^Approximately\s+/i, '') + ' away' : '';
-function formatDuration(seconds) {
-  if (!Number.isFinite(seconds) || seconds <= 0) return '';
-  const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds % 3600 / 60), remainder = seconds % 60;
-  return [hours && `${hours} h`, minutes && `${minutes} min`, remainder && `${remainder} s`].filter(Boolean).join(' ');
-}
-const formatExposure = seconds => Number.isFinite(seconds) && seconds > 0 ? (seconds < 1 ? `${Number((seconds * 1000).toPrecision(6))} ms` : `${seconds} s`) : '';
-const estimated = (value, flag) => value ? (flag ? '~' : '') + value : '';
-function integrationLabel(item) {
-  if (item.integrationRange) return `~${item.integrationRange[0] / 60}–${item.integrationRange[1] / 60} min`;
-  return estimated(formatDuration(integrationTime(item)), item.integrationEstimated);
-}
-function integrationTime(item) {
-  if (Number.isFinite(item.integrationSeconds) && item.integrationSeconds > 0) return item.integrationSeconds;
-  if (item.integrationRange) return null;
-  const groupTime = g => Number.isFinite(g.integrationSeconds) && g.integrationSeconds > 0 ? g.integrationSeconds : Number.isFinite(g.frames) && g.frames > 0 && Number.isFinite(g.seconds) && g.seconds > 0 ? g.frames * g.seconds : null;
-  if (item.exposureGroups.length && item.exposureGroups.every(g => !g.framesEstimated && !g.secondsEstimated && groupTime(g) !== null))
-    return item.exposureGroups.reduce((sum, g) => sum + groupTime(g), 0);
-  return Number.isFinite(item.lightFrames) && item.lightFrames > 0 && Number.isFinite(item.exposureSeconds) && item.exposureSeconds > 0 ? item.lightFrames * item.exposureSeconds : null;
-}
+let activeIndex = 0, activeRevision = '', category = 'All', featuredViewer = false, imageRequest = 0, directViewer = false;
 const visible = () => portfolio.map((item, index) => ({item, index})).filter(({item}) => category === 'All' || item.category === category);
 function renderFilters() {
   filters.replaceChildren(...['All', ...new Set(portfolio.map(item => item.category))].map(name => {
@@ -168,6 +107,57 @@ const revisionControls = document.createElement('section'); revisionControls.cla
 revisionControls.setAttribute('aria-label', 'Image revisions');
 revisionControls.innerHTML = '<p class="revision-label">Image revisions</p><div class="revision-row"><button type="button" class="revision-previous" aria-label="Previous revision">←</button><div class="revision-current" aria-live="polite"><span class="revision-count"></span><span class="revision-title"></span></div><button type="button" class="revision-next" aria-label="Next revision">→</button></div><p class="revision-description"></p>';
 details.append(revisionControls, acquisitionDetails);
+const relatedNotes = document.createElement('details');
+relatedNotes.className = 'related-notes'; relatedNotes.hidden = true;
+const relatedSummary = document.createElement('summary'); relatedSummary.textContent = 'Related Field Notes';
+const relatedList = document.createElement('ul'); relatedNotes.append(relatedSummary, relatedList); details.append(relatedNotes);
+let publishedNotes = [];
+const portfolioStatistics = calculatePortfolioStatistics(portfolioObjects);
+function renderPortfolioStatistics(noteCount = null) {
+  const root = document.querySelector('#statistics-content');
+  const stats = portfolioStatistics;
+  const duration = (seconds, approx) => approx && seconds < 450 ? '< 15 min' : (approx ? '~' : '') + formatDuration(approx ? Math.round(seconds / 900) * 900 : seconds);
+  const values = [[stats.objects, 'Astronomical objects'], [stats.revisions, 'Photographic revisions']];
+  if (stats.integration) values.push([duration(stats.integration, stats.estimatedTime), 'Deep-sky integration · documented']);
+  if (stats.frames) values.push([stats.frames.toLocaleString('en-US'), 'Confirmed lightframes · documented']);
+  if (noteCount > 0) values.push([noteCount, 'Published Field Notes']);
+  const grid = document.createElement('dl'); grid.className = 'statistics-grid';
+  values.forEach(([value, label]) => { const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; div.append(dt, dd); grid.append(div); });
+  const note = document.createElement('p'); note.className = 'statistics-note';
+  const qualifiers = [];
+  if (stats.estimatedTime) qualifiers.push('~ includes estimates, rounded to the nearest 15 minutes');
+  if (stats.incompleteTime || stats.incompleteFrames) qualifiers.push('Documented subtotals exclude incomplete or uncertain records');
+  if (stats.conflicts.length) qualifiers.push('Conflicting dataset records are excluded');
+  note.textContent = qualifiers.join('. ') + (qualifiers.length ? '.' : '');
+  const breakdown = document.createElement('details'); breakdown.className = 'statistics-breakdown';
+  const summary = document.createElement('summary'); summary.textContent = 'Explore the numbers';
+  const list = document.createElement('ul');
+  for (const [type, seconds] of Object.entries(stats.byType)) if (seconds) {
+    const li = document.createElement('li'); li.textContent = `${type} integration · ${duration(seconds, stats.estimatedByType[type])} documented`; list.append(li);
+  }
+  stats.categories.forEach(([name, count]) => { const li = document.createElement('li'); li.textContent = `${name} · ${count}`; list.append(li); });
+  breakdown.append(summary, list); root.replaceChildren(grid, note, breakdown);
+}
+renderPortfolioStatistics();
+function renderRelatedNotes() {
+  const object = portfolioObjects[activeIndex];
+  const matching = publishedNotes.filter(note => note.relatedObjects.includes(object.id) || note.relatedRevisions.includes(`${object.id}:${activeRevision}`));
+  relatedList.replaceChildren(...matching.map(note => {
+    const li = document.createElement('li'), a = document.createElement('a'), meta = document.createElement('span');
+    a.href = `journal/${encodeURIComponent(note.slug)}/`; a.textContent = note.title;
+    meta.textContent = [note.category, note.date].filter(Boolean).join(' · '); li.append(a, meta); return li;
+  }));
+  relatedNotes.hidden = matching.length === 0;
+  if (relatedNotes.hidden) relatedNotes.open = false;
+}
+fetch('journal/index.json').then(response => { if (!response.ok) throw new Error('Journal unavailable'); return response.json(); })
+  .then(notes => {
+    if (!Array.isArray(notes)) return;
+    publishedNotes = notes.filter(note => note && note.published === true && typeof note.title === 'string' && typeof note.slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(note.slug) && Array.isArray(note.relatedObjects) && Array.isArray(note.relatedRevisions))
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    renderPortfolioStatistics(notes.filter(note => note && note.published === true).length);
+    renderRelatedNotes();
+  }).catch(() => { publishedNotes = []; renderRelatedNotes(); });
 function renderFields(target, fields) {
   target.replaceChildren(...fields.filter(([,value]) => value).map(([label,value]) => {
     const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; div.append(dt,dd); return div;
@@ -176,6 +166,11 @@ function renderFields(target, fields) {
 function showImage(index, revisionId = portfolioObjects[index].primaryRevision) {
   activeIndex = index; activeRevision = revisionId;
   const object = portfolioObjects[index], item = projectRevision(object, revisionId);
+  if (directViewer) {
+    const url = new URL(location.href); url.searchParams.set('object', object.id); url.searchParams.set('revision', revisionId);
+    history.replaceState(history.state, '', url);
+  }
+  renderRelatedNotes();
   const revisionIndex = object.revisions.findIndex(revision => revision.id === revisionId);
   fitWidth = 0; fitHeight = 0; maxScale = 1; resetView(); infoVisible = true; updateInfo();
   const request = ++imageRequest, url = `assets/images/full/${item.image}.webp`;
@@ -215,42 +210,54 @@ revisionControls.querySelector('.revision-previous').addEventListener('click', (
 revisionControls.querySelector('.revision-next').addEventListener('click', () => navigateRevision(1));
 function navigate(step) { const items = featuredViewer ? portfolio.map((item, index) => ({item, index})) : visible(), position = items.findIndex(({index}) => index === activeIndex); showImage(items[(position + step + items.length) % items.length].index); }
 renderFilters(); renderGallery();
-// Set to an image basename such as 'm31' to pin the desktop feature; null selects randomly.
-const fixedDesktopHero = null;
-const heroCandidates = portfolio.filter(item => item.hero?.eligible !== false);
-const desktopFeature = heroCandidates.find(item => item.image === fixedDesktopHero) ||
-  heroCandidates[Math.floor(Math.random() * heroCandidates.length)];
+// Select objects, not revisions, once per page visit. A revision must be eligible on both layouts.
+const heroCandidates = portfolio.filter(item => item.hero?.eligible !== false && item.hero?.desktop?.eligible !== false && item.hero?.mobile?.eligible !== false);
+const desktopFeature = heroCandidates[Math.floor(Math.random() * heroCandidates.length)];
 const desktopHeroImage = document.querySelector('#desktop-hero-image');
 const desktopHeroCaption = document.querySelector('#desktop-hero-caption');
+const mobileHeroImage = document.querySelector('.mobile-hero');
+const mobileHeroCaption = document.querySelector('#mobile-hero-caption');
 const desktopMedia = window.matchMedia('(min-width:701px)');
-function prepareDesktopHero() {
-  if (!desktopMedia.matches || !desktopFeature || desktopHeroImage.dataset.requested) return;
-  desktopHeroImage.dataset.requested = 'true';
-  const {x = 50, y = 50, scale = 1, rotation = 0} = desktopFeature.hero || {};
-  desktopHeroImage.style.setProperty('--feature-x', `${x}%`);
-  desktopHeroImage.style.setProperty('--feature-y', `${y}%`);
-  desktopHeroImage.style.setProperty('--feature-scale', scale);
-  desktopHeroImage.style.setProperty('--feature-rotation', `${rotation}deg`);
-  desktopHeroImage.src = `assets/images/thumbnails/${desktopFeature.image}.webp`;
-  desktopHeroImage.decode().then(() => {
-    document.querySelector('#desktop-hero-meta').textContent = ['Featured object', distanceLabel(desktopFeature.distance)].filter(Boolean).join(' · ');
-    document.querySelector('#desktop-hero-title').textContent = [desktopFeature.title, desktopFeature.designation, desktopFeature.version].filter(Boolean).join(' · ');
-    document.querySelector('#desktop-hero-acquisition').textContent = [integrationLabel(desktopFeature), desktopFeature.imagingType].filter(Boolean).join(' · ');
-    desktopHeroCaption.setAttribute('aria-label', `View ${[desktopFeature.title, desktopFeature.version].filter(Boolean).join(' · ')}`);
-    desktopHeroImage.classList.add('is-ready'); desktopHeroCaption.hidden = false;
-  }).catch(() => { delete desktopHeroImage.dataset.requested; });
+function prepareFeaturedHero() {
+  if (!desktopFeature) return;
+  const desktop = desktopMedia.matches;
+  const img = desktop ? desktopHeroImage : mobileHeroImage;
+  const caption = desktop ? desktopHeroCaption : mobileHeroCaption;
+  if (img.dataset.requested) return;
+  img.dataset.requested = 'true';
+  const {x = 50, y = 50, scale = 1, rotation = 0} = desktopFeature.hero?.[desktop ? 'desktop' : 'mobile'] || {};
+  img.style.setProperty('--feature-x', `${x}%`);
+  img.style.setProperty('--feature-y', `${y}%`);
+  img.style.setProperty('--feature-scale', Math.max(1, scale));
+  img.style.setProperty('--feature-rotation', `${rotation}deg`);
+  const prefix = desktop ? 'desktop' : 'mobile';
+  document.querySelector(`#${prefix}-hero-meta`).textContent = ['Featured object', distanceLabel(desktopFeature.distance)].filter(Boolean).join(' · ');
+  document.querySelector(`#${prefix}-hero-title`).textContent = [desktopFeature.title, desktopFeature.designation, desktopFeature.version].filter(Boolean).join(' · ');
+  document.querySelector(`#${prefix}-hero-acquisition`).textContent = [integrationLabel(desktopFeature), desktopFeature.imagingType].filter(Boolean).join(' · ');
+  caption.setAttribute('aria-label', `View ${[desktopFeature.title, desktopFeature.version].filter(Boolean).join(' · ')}`);
+  img.src = `assets/images/thumbnails/${desktopFeature.image}.webp`;
+  img.decode().then(() => { img.classList.add('is-ready'); caption.hidden = false; })
+    .catch(() => { delete img.dataset.requested; });
 }
-desktopMedia.addEventListener('change', prepareDesktopHero);
-prepareDesktopHero();
-desktopHeroCaption.addEventListener('click', () => {
+desktopMedia.addEventListener('change', prepareFeaturedHero);
+prepareFeaturedHero();
+function openFeaturedHero() {
   featuredViewer = true;
   showImage(portfolio.indexOf(desktopFeature)); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage);
-});
+}
+desktopHeroCaption.addEventListener('click', openFeaturedHero);
+mobileHeroCaption.addEventListener('click', openFeaturedHero);
 document.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
 document.querySelector('.previous').addEventListener('click', () => navigate(-1));
 document.querySelector('.next').addEventListener('click', () => navigate(1));
 lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
-lightbox.addEventListener('close', () => { imageRequest++; viewerImage.removeAttribute('src'); document.body.classList.remove('viewer-open'); resetView(); });
+lightbox.addEventListener('close', () => {
+  imageRequest++; directViewer = false; viewerImage.removeAttribute('src'); document.body.classList.remove('viewer-open'); resetView();
+  const url = new URL(location.href);
+  if (url.searchParams.has('object') || url.searchParams.has('revision')) {
+    url.searchParams.delete('object'); url.searchParams.delete('revision'); history.replaceState(history.state, '', url);
+  }
+});
 document.addEventListener('keydown', event => {
   if (!lightbox.open) return;
   if (event.key === 'Escape') { event.preventDefault(); lightbox.close(); }
@@ -268,3 +275,12 @@ menuButton.addEventListener('click', () => { const open = nav.classList.toggle('
 nav.addEventListener('click', () => { nav.classList.remove('open'); menuButton.setAttribute('aria-expanded', 'false'); });
 const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } }), { threshold: .12 });
 document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
+// Direct links do not add a history entry: Back returns to the referring page.
+const directParams = new URLSearchParams(location.search);
+const directObject = directParams.get('object'), directRevision = directParams.get('revision');
+const directIndex = portfolioObjects.findIndex(object => object.id === directObject);
+if (directIndex !== -1 && (!directRevision || portfolioObjects[directIndex].revisions.some(revision => revision.id === directRevision))) {
+  featuredViewer = true; showImage(directIndex, directRevision || portfolioObjects[directIndex].primaryRevision);
+  directViewer = true;
+  lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage);
+}

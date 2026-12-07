@@ -62,6 +62,11 @@ body.viewer-open{overflow:hidden}
 .acquisition-details{margin-top:.8rem;font-size:.7rem}
 .acquisition-details summary{width:max-content;max-width:100%;color:var(--accent);font:.6rem "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .acquisition-details dl{margin-top:.8rem}
+.related-notes{margin-top:.8rem;font-size:.7rem}
+.related-notes summary{width:max-content;max-width:100%;color:var(--accent);font:.6rem "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.related-notes ul{list-style:none;padding:0;margin:.8rem 0 0;display:grid;gap:.65rem}
+.related-notes li span{display:block;color:var(--muted);font:.58rem/1.5 "DM Mono",monospace}
+.related-notes a{text-decoration:underline;text-underline-offset:.2em}
 
 /* Revision controls stay inside the existing, zoom-aware information overlay. */
 .revision-controls{margin-top:.8rem}
@@ -77,6 +82,14 @@ body.viewer-open{overflow:hidden}
 /* Editorial desktop hero. The previous desktop positioning rules remain above for easy rollback. */
 .mobile-hero-picture{display:contents}
 .desktop-feature,.desktop-hero-caption{display:none}
+@media(max-width:700px){
+  .hero .mobile-hero{object-position:var(--feature-x,50%) var(--feature-y,50%);transform:scale(var(--feature-scale,1)) rotate(var(--feature-rotation,0deg));opacity:0}
+  .hero .mobile-hero.is-ready{opacity:1}
+  .hero-content.reveal.visible{transform:translateY(-40%)}
+  .mobile-hero-caption:not([hidden]){display:block;max-width:calc(100% - 2 * var(--pad));padding:0;border:0;text-align:left;color:inherit;background:none;cursor:pointer}
+  .mobile-hero-caption span:last-child{margin:.45rem 0 0;line-height:1.5}
+  .mobile-hero-caption:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
+}
 @media(min-width:701px){
   .hero .mobile-hero,.mobile-hero-caption{display:none}
   .desktop-feature{display:block;position:absolute;inset:0 0 0 38%;overflow:hidden;background:#07090d}
@@ -91,3 +104,16 @@ body.viewer-open{overflow:hidden}
   .desktop-hero-caption:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
 }
 @media(prefers-reduced-motion:reduce){.desktop-feature img{transition:none}}
+
+/* A quiet editorial summary, separate from the photographic gallery. */
+.portfolio-statistics{background:#0b0f17}
+.portfolio-statistics h2{margin:0;font:500 clamp(2.7rem,5vw,4.6rem)/1.05 "Playfair Display",serif;letter-spacing:-.045em}
+.statistics-intro{max-width:530px;margin:1.5rem 0 3rem;color:var(--muted)}
+.statistics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem;margin:0}
+.statistics-grid div{min-width:0;display:flex;flex-direction:column}.statistics-grid dd{order:-1;margin:0;color:var(--paper);font:500 clamp(2rem,4vw,3.8rem)/1.1 "Playfair Display",serif;overflow-wrap:anywhere}
+.statistics-grid dt{margin-top:.65rem;color:var(--accent);font:.59rem/1.6 "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.statistics-note{max-width:700px;margin:2rem 0 0;color:var(--muted);font:.68rem/1.7 "DM Mono",monospace}
+.statistics-breakdown{margin-top:1.5rem;color:var(--muted);font:.68rem/1.8 "DM Mono",monospace}
+.statistics-breakdown summary{width:max-content;max-width:100%;color:var(--accent);cursor:pointer;text-transform:uppercase;letter-spacing:.08em}
+.statistics-breakdown ul{display:flex;flex-wrap:wrap;gap:.3rem 2rem;list-style:none;padding:0;margin:1rem 0 0}
+@media(max-width:700px){.statistics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1rem}.statistics-intro{margin-bottom:2.5rem}}
