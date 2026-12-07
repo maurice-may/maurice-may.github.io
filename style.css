@@ -63,6 +63,17 @@ body.viewer-open{overflow:hidden}
 .acquisition-details summary{width:max-content;max-width:100%;color:var(--accent);font:.6rem "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .acquisition-details dl{margin-top:.8rem}
 
+/* Revision controls stay inside the existing, zoom-aware information overlay. */
+.revision-controls{margin-top:.8rem}
+.revision-controls[hidden],.revision-description[hidden]{display:none}
+.revision-label{margin:0;color:var(--accent);font:.6rem "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.revision-row{display:flex;align-items:center;gap:.45rem;margin-left:-.65rem}
+.revision-row button{flex:none;width:44px;height:44px;padding:0;border:0;color:var(--paper);background:transparent;font-size:1.15rem;cursor:pointer}
+.revision-current{display:flex;flex-direction:column;min-width:0;font:.65rem/1.5 "DM Mono",monospace}
+.revision-count{color:#c1cbda;text-transform:uppercase;letter-spacing:.06em}
+.revision-title{color:var(--paper)}
+.revision-description{max-width:420px;margin:0;color:#b2bac7;font-size:.7rem;line-height:1.45}
+
 /* Editorial desktop hero. The previous desktop positioning rules remain above for easy rollback. */
 .mobile-hero-picture{display:contents}
 .desktop-feature,.desktop-hero-caption{display:none}
