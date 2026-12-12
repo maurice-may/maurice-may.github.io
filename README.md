@@ -4,17 +4,16 @@ The site is static and works on GitHub Pages. The gallery data is in [portfolio-
 
 ## Quick start
 
-For a routine change: keep a private backup of originals and notes; edit the relevant object or article source; regenerate images or journal pages only when needed; run the [maintenance checks](#validate-and-preview); preview the affected content; then follow the [deployment checklist](#deployment-checklist). [AGENTS.md](./AGENTS.md) supplies persistent instructions for Codex, and [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) records development history.
+For a routine change: keep a private backup of originals; edit the relevant object; regenerate images only when needed; run the [maintenance checks](#validate-and-preview); preview the affected content; then follow the [deployment checklist](#deployment-checklist). [AGENTS.md](./AGENTS.md) supplies persistent instructions for Codex, and [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) records development history.
 
-The commands below use the Windows Python launcher `py`. If it is not installed, substitute the full path to your Python executable in each command. For example, when a workspace virtual environment already exists, PowerShell can use `& .\.venv\Scripts\python.exe scripts/build-journal.py` and `& .\.venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1`. Install the documented packages into the same environment you use for those commands.
+The commands below use the Windows Python launcher `py`. If it is not installed, substitute the full path to your Python executable in each command. For example, when a workspace virtual environment already exists, PowerShell can use `& .\.venv\Scripts\python.exe scripts/convert-images.py` and `& .\.venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1`. Install the documented packages into the same environment you use for those commands.
 
 | Task | Start here |
 | --- | --- |
 | New object or revision | [Portfolio workflows](#portfolio-workflows) and [Adding a photograph](#adding-a-photograph) |
 | Correct acquisition data or totals | [Acquisition datasets](#portfolio-statistics-and-acquisition-datasets) |
 | Change hero framing | [Featured photograph](#featured-photograph) |
-| Draft or publish a journal entry | [Field Notes](#field-notes-writing-and-publishing) |
-| Share a photograph | [Direct links](#linking-notes-and-photographs) |
+| Share a photograph | [Direct links](#viewing-revisions) |
 
 ## Featured photograph
 
@@ -70,89 +69,11 @@ Each exposure group should have a stable, globally unique `datasetId`. M33's `br
 
 Explicit revision `integrationSeconds` overrides the calculation from its one group and is not added to it. An override covering multiple groups on a single-revision object is counted once as an aggregate; its group integrations are not added again. When a multi-revision override cannot be reliably assigned to shared datasets, that integration is excluded and marked incomplete. For an integration-only record, put `datasetId` on the revision itself (as with `ngc281-lights-01`). If a single-revision group lacks an ID, a local `unidentified:object:revision:group` accounting key is used; assign a stable ID before adding another revision, because unidentified groups on multi-revision objects are excluded rather than guessed. Conflicting metadata for the same ID causes that dataset to be excluded from subtotals and is reported in the summary.
 
-Known `integrationEstimated` overrides are included as estimates. The `~` value on the site is rounded to the nearest 15 minutes; it is not an exact measurement. Unknown or ranged values and estimated frame counts are omitted rather than invented, so “documented” means the subtotal may be incomplete as well as approximate. Broadband and dualband subtotals use the group's filter/imaging type when recorded, or the revision's imaging type for a single-type capture; ambiguous and unknown types are not assigned to either filter subtotal. H-alpha and OIII extracted from the same dualband exposures count only once as dualband. Categories follow the existing gallery categories. Published Field Notes are counted from the published-only index and are hidden if it is empty or unavailable.
-
-## Field Notes: writing and publishing
-
-Field Notes is a static journal at `journal/`. You write Markdown in a local `_journal-drafts/` folder; [build-journal.py](./scripts/build-journal.py) generates `journal/index.html`, `journal/index.json` and one `journal/slug/index.html` per published article. The generated HTML works directly on GitHub Pages; Python is needed only on your computer to create or update it. GitHub does **not** run this generator automatically.
-
-### First-time setup
-
-1. Install Python. Open a terminal in the repository and run `py -m pip install -r scripts/journal-requirements.txt` (use your Python executable instead of `py` if needed).
-2. Create a folder named `_journal-drafts` in the repository. Copy [field-note-template.md](./scripts/field-note-template.md) into that folder and rename the copy, for example `2026-12-07-my-note.md`.
-3. Keep a separate private backup of this folder: it is ignored by Git and will not be backed up by your repository.
-
-### Write a note
-
-Edit the copied file in a text editor. Everything between the two `---` lines is metadata; everything afterwards is the article. Here is a complete example template, not a published article:
-
-```markdown
----
-id: my-note
-title: "My field note"
-slug: my-note
-date: 2026-12-07
-updated: null
-language: en
-category: Personal Notes
-excerpt: "A short introduction to this note."
-cover: ""
-coverAlt: ""
-coverPosition: "50% 50%"
-tags: []
-relatedObjects: []
-relatedRevisions: []
-published: false
----
-
-Write a paragraph here.
-
-## A heading
-
-- First point
-- Second point
-
-> A quotation or observation.
-
-![Describe the photograph](assets/images/thumbnails/m33-h-alpha-enhanced.webp "An optional caption")
-
-[An external link](https://example.com)
-```
-
-Use a unique, permanent lowercase `id` and `slug` containing letters, digits and hyphens. The slug becomes the address `journal/my-note/`; changing it changes the address. Use `language: de` for German or `en` for English. Dates use `YYYY-MM-DD`; set `updated` to a date when appropriate. Any category can be used, for example Imaging Projects, Processing, Equipment, Observations, Experiments, Astronomy or Personal Notes. Tags are optional, for example `tags: [M33, H-alpha]`. Use the relationship fields explained below to connect an article with photographs.
-
-For Markdown, use `##` and `###` for headings, blank lines between paragraphs, `-` for unordered lists, `1.` for numbered lists, `>` for quotations, and `[link text](https://example.com)` for links. Put an image on its own line as in the example: the text in brackets is descriptive alternative text, and the quoted title becomes an optional caption. Images are loaded lazily. Use paths beginning `assets/` for images in the repository; the builder adjusts these paths for article URLs. Use the existing thumbnail WebP for normal article images, rather than downloading a full-resolution photograph. To add a new article image, keep its original in `originals/`, run the existing converter described above, and use its thumbnail path. Do not copy private photographs into the public assets folder.
-
-For a cover, set `cover` to an optimized image path such as `assets/images/thumbnails/m31.webp` and give `coverAlt` a useful description. Leave both blank for a text-only note. `coverPosition` controls the crop as horizontal and vertical percentages, for example `"35% 50%"`.
-
-### Draft privacy and publication
-
-- Leave `published: false` while writing. The generator ignores such notes; they do not appear in the overview, public index or generated article pages.
-- `_journal-drafts/` is Git-ignored and excluded from the standard GitHub Pages Jekyll build by [_config.yml](./_config.yml). Never force-add it, upload it in a deployment artifact, or copy it to a public repository. A generic local web server serving the entire repository can expose this folder: do not make that server public. A `published: false` flag alone is **not** privacy if the source is uploaded elsewhere. Previously committed or deployed material may remain in Git history or caches even after removal.
-- To publish, change the note to `published: true` and run `py scripts/build-journal.py`. Review the generated files and the output with a local preview. Commit and push the generated `journal/` files, the site assets and any changed site code when you choose to deploy. Only then is the note public. Do not commit `_journal-drafts/`.
-- To update an article, edit its local source, optionally set `updated`, run the generator again, review and deploy the changed generated files. To unpublish, set `published: false` and regenerate; the generator removes its previously generated page and index entry. Deploy the deletions too. This cannot erase public history or caches.
-- The generator reads all `.md` files directly inside `_journal-drafts/`; it rejects duplicate published IDs or slugs. Do not hand-edit generated pages. If the build reports an error, fix the indicated source and rerun it before deploying.
-
-### Linking notes and photographs
-
-Add relationships to an article's front matter using stable IDs from [portfolio-data.js](./portfolio-data.js). Search for `id:'m33'` to find the object and its revision IDs. For example:
-
-```yaml
-relatedObjects: [m33]
-relatedRevisions:
-  - "m33:broadband-drizzle"
-  - "m33:ha-enhanced"
-```
-
-An object relationship appears in the viewer for every revision. A revision relationship appears only for that revision. If both match, the note appears once. The article displays a link for each relationship; an object link opens the current primary revision, while a revision link always opens that particular revision. Leave either list empty (`[]`) if not needed.
-
-Run `py scripts/build-journal.py` to validate and generate before publishing. The builder checks published article IDs and slugs for uniqueness, validates object and revision IDs against the portfolio source, rejects duplicate relationships and wrong-object revisions, and generates article URLs from validated slugs. It leaves the existing output unchanged when validation fails. Correct the reported article and run the command again; review and deploy the regenerated `journal/` files. Keep the existing `id:'…'`, `primaryRevision:'…'`, and revision `id:'…', number:…` formatting in the portfolio so the validator can read it. Drafts are not included in the public index or relationship links.
-
-To share a direct object link, append `?object=m33` to the deployed homepage address; this opens whichever M33 revision is primary at the time. For a specific photograph, append `?object=m33&revision=broadband-drizzle` or `?object=m33&revision=ha-enhanced`. For example, on a local server the first is `http://127.0.0.1:8000/?object=m33&revision=broadband-drizzle`. The repository remote alone does not establish the public Pages address; copy the actual deployed URL from GitHub repository **Settings → Pages**, then append the query. Invalid IDs leave the viewer closed. Closing a direct-link viewer removes these parameters without adding a history entry; Back from a note returns to the preceding page. When navigating photographs from an already-open direct link, the address updates to the current revision.
+Known `integrationEstimated` overrides are included as estimates. The `~` value on the site is rounded to the nearest 15 minutes; it is not an exact measurement. Unknown or ranged values and estimated frame counts are omitted rather than invented, so “documented” means the subtotal may be incomplete as well as approximate. Broadband and dualband subtotals use the group's filter/imaging type when recorded, or the revision's imaging type for a single-type capture; ambiguous and unknown types are not assigned to either filter subtotal. H-alpha and OIII extracted from the same dualband exposures count only once as dualband. Categories follow the existing gallery categories.
 
 ## Portfolio workflows
 
-The examples in this section are **templates**, not published objects or claimed observations. Fill in only known facts. Keep the existing object and revision formatting, including single-quoted IDs and the `number` field: the journal relationship validator reads that format.
+The examples in this section are **templates**, not published objects or claimed observations. Fill in only known facts. Keep the existing object and revision formatting, including single-quoted IDs and the `number` field.
 
 ### A. Add an astronomical object
 
@@ -200,13 +121,9 @@ Keep an existing ID when correcting the same physical dataset, updating all its 
 
 Edit `hero` inside the relevant **primary revision** using the [desktop and mobile example](#featured-photograph). Tune `x`, `y`, `scale` and `rotation` separately and preview both breakpoints; set `eligible:false` to exclude a photograph. NGC 6992's existing mobile `x:35, y:50` preserves its current composition: do not copy this object-specific framing to unrelated images by default.
 
-### G. Write or preview a Field Note
+### G. Share a photograph
 
-Follow the [Field Notes instructions](#field-notes-writing-and-publishing) for the private draft folder, complete front-matter template, Markdown, cover and inline images, captions, categories, tags and M33 object/revision links. To preview a completed draft locally, temporarily set `published:true`, run `py scripts/build-journal.py`, and open its `journal/<slug>/` page via the local server. **Do not stage or deploy that preview**. If it is not ready to publish, change it back to `published:false` and run the generator again to remove its generated page and index entry. Review `git status` for generated files before staging. Once ready, set it to `true`, regenerate, validate, and deploy the reviewed public output; back up the ignored source privately.
-
-### H. Share a photograph
-
-Use the [direct-link examples](#linking-notes-and-photographs) with the actual IDs `m33`, `broadband-drizzle` and `ha-enhanced`; obtain the public base URL from GitHub Pages settings rather than guessing it.
+Use the [direct-link examples](#viewing-revisions) with the actual IDs `m33`, `broadband-drizzle` and `ha-enhanced`; obtain the public base URL from GitHub Pages settings rather than guessing it.
 
 ## Validate and preview
 
@@ -216,16 +133,15 @@ From the repository folder in a terminal, start a local-only server:
 py -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000/validate.html` in a browser. It checks unique object/revision IDs, primary references, thumbnail and full-size paths, dataset IDs and accounting conflicts, a shared-dataset accounting fixture, public journal relationships and indexed article URLs. It reports errors and warnings without changing files. Stop the server with Ctrl+C. The server exposes files in the local repository, including ignored drafts, to anyone who can access it: keep it bound to `127.0.0.1` and do not forward or publish it.
+Open `http://127.0.0.1:8000/validate.html` in a browser. It checks unique object/revision IDs, primary references, thumbnail and full-size paths, dataset IDs and accounting conflicts, a shared-dataset accounting fixture. It reports errors and warnings without changing files. Stop the server with Ctrl+C. The server exposes files in the local repository, including ignored drafts, to anyone who can access it: keep it bound to `127.0.0.1` and do not forward or publish it.
 
-When journal sources change, install the requirements and run `py scripts/build-journal.py` as described above; this separately validates published source metadata and relationships and generates output. The browser check only examines the **public index and indexed pages**: it cannot enumerate unindexed pages, prove that a private file was never committed, validate every possible metadata meaning or replace a visual review. Compare `journal/` with the published index, inspect relevant data and check Git before deployment. `git status --short`, `git diff --check` and `git diff --cached --name-only` are useful read-only checks; `git ls-files originals _journal-drafts` should print nothing. Do not paste private draft text into issue reports or commits.
 
 ## Deployment checklist
 
 1. Review local changes with `git status --short` and `git diff`.
-2. Run the browser validator and resolve errors; regenerate the journal when its sources changed, then validate again.
-3. Preview the homepage and affected gallery objects, revisions, metadata, statistics, hero and journal links on desktop and mobile. Do not expose the local server publicly.
-4. Confirm originals and private drafts are not tracked or staged: `git ls-files originals _journal-drafts` and, after staging, `git diff --cached --name-only` must not list private files. Review generated article pages as well.
+2. Run the browser validator and resolve errors.
+3. Preview the homepage and affected gallery objects, revisions, metadata, statistics, hero on desktop and mobile. Do not expose the local server publicly.
+4. Confirm originals and private drafts are not tracked or staged: `git ls-files originals _journal-drafts` and, after staging, `git diff --cached --name-only` must not list private files.
 5. When you choose to publish, stage the intended files, review `git diff --cached`, commit and push. Wait for the GitHub Pages deployment reported in the repository and check the deployed site.
 6. If an old asset appears, use a hard reload. In Chrome, open DevTools with F12, select **Network**, check **Disable cache** while DevTools remains open, then reload. Prefer a new image filename for replacement assets so visitors do not keep an old cached version.
 
@@ -239,5 +155,5 @@ Give Codex the actual measurements and image filename; it can follow [AGENTS.md]
 - “Correct `[object, dataset and verified metadata]`, preserving uncertainty where details are unknown; check all revisions and totals.”
 - “Make `[revision ID]` the primary revision for `[object ID]` and check the gallery and featured object.”
 - “Adjust the mobile hero framing for `[object/revision]` to `[desired composition]`; preserve desktop framing.”
-- “Publish my completed local Field Note `[filename]`; validate and regenerate the journal, but do not commit or push.”
+
 - “Link my local Field Note `[filename]` to `[object ID]` and revisions `[object:revision IDs]`; validate and regenerate if it is published.”

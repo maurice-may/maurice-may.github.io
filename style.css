@@ -62,11 +62,6 @@ body.viewer-open{overflow:hidden}
 .acquisition-details{margin-top:.8rem;font-size:.7rem}
 .acquisition-details summary{width:max-content;max-width:100%;color:var(--accent);font:.6rem "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .acquisition-details dl{margin-top:.8rem}
-.related-notes{margin-top:.8rem;font-size:.7rem}
-.related-notes summary{width:max-content;max-width:100%;color:var(--accent);font:.6rem "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.related-notes ul{list-style:none;padding:0;margin:.8rem 0 0;display:grid;gap:.65rem}
-.related-notes li span{display:block;color:var(--muted);font:.58rem/1.5 "DM Mono",monospace}
-.related-notes a{text-decoration:underline;text-underline-offset:.2em}
 
 /* Revision controls stay inside the existing, zoom-aware information overlay. */
 .revision-controls{margin-top:.8rem}

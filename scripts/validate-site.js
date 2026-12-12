@@ -41,32 +41,7 @@
     if (accounting.integration !== 40 || accounting.frames !== 3 || accounting.conflicts.length) report('error', 'Shared dataset accounting failed its independent fixture.');
     else report('success', `Statistics calculated: ${stats.objects} objects, ${stats.revisions} revisions; shared-dataset fixture passed.`);
   } catch (error) { report('error', `Statistics could not be calculated: ${error.message}`); }
-  try {
-    const response = await fetch('journal/index.json', {cache:'no-store'});
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const notes = await response.json();
-    if (!Array.isArray(notes)) throw new Error('index must be an array');
-    const ids = new Set(), slugs = new Set(); let publishedCount = 0;
-    for (const note of notes) {
-      if (!note || note.published !== true) { report('error', 'The public journal index contains an unpublished or invalid entry.'); continue; }
-      publishedCount++;
-      if (!slug.test(note.id || '') || ids.has(note.id)) report('error', `Invalid or duplicate article ID '${note.id}'.`); ids.add(note.id);
-      if (!slug.test(note.slug || '') || slugs.has(note.slug)) { report('error', `Invalid or duplicate article slug '${note.slug}'.`); continue; } slugs.add(note.slug);
-      for (const key of ['relatedObjects', 'relatedRevisions']) {
-        const refs = note[key];
-        if (!Array.isArray(refs) || refs.some(ref => typeof ref !== 'string')) { report('error', `${note.id}: ${key} must be a list of IDs.`); continue; }
-        if (new Set(refs).size !== refs.length) report('error', `${note.id}: duplicate ${key} relationship.`);
-        for (const ref of refs) {
-          const parts = ref.split(':'), object = objects.get(parts[0]);
-          if (!object || (key === 'relatedObjects' && parts.length !== 1) || (key === 'relatedRevisions' && (parts.length !== 2 || !object.revisions.some(r => r.id === parts[1])))) report('error', `${note.id}: unknown ${key} reference '${ref}'.`);
-        }
-      }
-      try { const page = await fetch(`journal/${encodeURIComponent(note.slug)}/`, {method:'HEAD',cache:'no-store'}); if (!page.ok) report('error', `${note.id}: article page journal/${note.slug}/ is missing.`); }
-      catch { report('error', `${note.id}: article URL could not be checked.`); }
-    }
-    report('success', `Checked ${publishedCount} published journal entries.`);
-  } catch (error) { report('error', `Cannot validate the journal index: ${error.message}. Use the local HTTP server.`); }
-  if (!errors) report('success', 'Portfolio IDs, referenced assets and journal index passed the checks above.');
+  if (!errors) report('success', 'Portfolio IDs and referenced assets passed the checks above.');
   report('warning', 'Also inspect Git staging and ignored private folders as described in the README; this browser check cannot inspect Git history or unindexed files.');
   status.textContent = `${errors} error(s), ${warnings} warning(s). ${errors ? 'Correct errors before deployment.' : 'Review warnings and preview the affected content.'}`;
   status.className = errors ? 'error' : 'success';

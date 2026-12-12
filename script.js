@@ -107,20 +107,14 @@ const revisionControls = document.createElement('section'); revisionControls.cla
 revisionControls.setAttribute('aria-label', 'Image revisions');
 revisionControls.innerHTML = '<p class="revision-label">Image revisions</p><div class="revision-row"><button type="button" class="revision-previous" aria-label="Previous revision">←</button><div class="revision-current" aria-live="polite"><span class="revision-count"></span><span class="revision-title"></span></div><button type="button" class="revision-next" aria-label="Next revision">→</button></div><p class="revision-description"></p>';
 details.append(revisionControls, acquisitionDetails);
-const relatedNotes = document.createElement('details');
-relatedNotes.className = 'related-notes'; relatedNotes.hidden = true;
-const relatedSummary = document.createElement('summary'); relatedSummary.textContent = 'Related Field Notes';
-const relatedList = document.createElement('ul'); relatedNotes.append(relatedSummary, relatedList); details.append(relatedNotes);
-let publishedNotes = [];
 const portfolioStatistics = calculatePortfolioStatistics(portfolioObjects);
-function renderPortfolioStatistics(noteCount = null) {
+function renderPortfolioStatistics() {
   const root = document.querySelector('#statistics-content');
   const stats = portfolioStatistics;
   const duration = (seconds, approx) => approx && seconds < 450 ? '< 15 min' : (approx ? '~' : '') + formatDuration(approx ? Math.round(seconds / 900) * 900 : seconds);
   const values = [[stats.objects, 'Astronomical objects'], [stats.revisions, 'Photographic revisions']];
   if (stats.integration) values.push([duration(stats.integration, stats.estimatedTime), 'Deep-sky integration · documented']);
   if (stats.frames) values.push([stats.frames.toLocaleString('en-US'), 'Confirmed lightframes · documented']);
-  if (noteCount > 0) values.push([noteCount, 'Published Field Notes']);
   const grid = document.createElement('dl'); grid.className = 'statistics-grid';
   values.forEach(([value, label]) => { const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; div.append(dt, dd); grid.append(div); });
   const note = document.createElement('p'); note.className = 'statistics-note';
@@ -139,25 +133,6 @@ function renderPortfolioStatistics(noteCount = null) {
   breakdown.append(summary, list); root.replaceChildren(grid, note, breakdown);
 }
 renderPortfolioStatistics();
-function renderRelatedNotes() {
-  const object = portfolioObjects[activeIndex];
-  const matching = publishedNotes.filter(note => note.relatedObjects.includes(object.id) || note.relatedRevisions.includes(`${object.id}:${activeRevision}`));
-  relatedList.replaceChildren(...matching.map(note => {
-    const li = document.createElement('li'), a = document.createElement('a'), meta = document.createElement('span');
-    a.href = `journal/${encodeURIComponent(note.slug)}/`; a.textContent = note.title;
-    meta.textContent = [note.category, note.date].filter(Boolean).join(' · '); li.append(a, meta); return li;
-  }));
-  relatedNotes.hidden = matching.length === 0;
-  if (relatedNotes.hidden) relatedNotes.open = false;
-}
-fetch('journal/index.json').then(response => { if (!response.ok) throw new Error('Journal unavailable'); return response.json(); })
-  .then(notes => {
-    if (!Array.isArray(notes)) return;
-    publishedNotes = notes.filter(note => note && note.published === true && typeof note.title === 'string' && typeof note.slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(note.slug) && Array.isArray(note.relatedObjects) && Array.isArray(note.relatedRevisions))
-      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-    renderPortfolioStatistics(notes.filter(note => note && note.published === true).length);
-    renderRelatedNotes();
-  }).catch(() => { publishedNotes = []; renderRelatedNotes(); });
 function renderFields(target, fields) {
   target.replaceChildren(...fields.filter(([,value]) => value).map(([label,value]) => {
     const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; div.append(dt,dd); return div;
@@ -170,7 +145,6 @@ function showImage(index, revisionId = portfolioObjects[index].primaryRevision) 
     const url = new URL(location.href); url.searchParams.set('object', object.id); url.searchParams.set('revision', revisionId);
     history.replaceState(history.state, '', url);
   }
-  renderRelatedNotes();
   const revisionIndex = object.revisions.findIndex(revision => revision.id === revisionId);
   fitWidth = 0; fitHeight = 0; maxScale = 1; resetView(); infoVisible = true; updateInfo();
   const request = ++imageRequest, url = `assets/images/full/${item.image}.webp`;
