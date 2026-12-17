@@ -18,6 +18,10 @@ function renderGallery() {
     if (item.thumbnail) {
       const {x = 0, y = 0, scale = 1, rotation = 0} = item.thumbnail;
       img.style.transform = `translate(${x}%, ${y}%) scale(${scale}) rotate(${rotation}deg)`;
+      if (item.thumbnail.fit === 'cover') {
+        img.style.objectFit = 'cover';
+        img.style.objectPosition = `${item.thumbnail.positionX ?? 50}% ${item.thumbnail.positionY ?? 50}%`;
+      }
     }
     const caption = document.createElement('span'); caption.className = 'gallery-caption';
     const detail = document.createElement('p'); detail.textContent = [item.designation, item.version, distanceLabel(item.distance), item.revisions.length > 1 ? `${item.revisions.length} revisions` : ''].filter(Boolean).join(' · ');

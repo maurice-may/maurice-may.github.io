@@ -93,6 +93,8 @@ The examples in this section are **templates**, not published objects or claimed
 
 4. Run [validation](#validate-and-preview), open the local gallery, check the image, category and viewer, then check the [deployment checklist](#deployment-checklist). Thumbnail `x` and `y` are translation percentages; hero `x` and `y` are object-position percentages. Both are optional. Hero details are in [Featured photograph](#featured-photograph).
 
+For a non-square photograph that should fill its square gallery card, use `thumbnail:{fit:'cover', positionX:50, positionY:50}` on its revision. Adjust the object-position percentages to frame the subject; the default is 50% on each axis. This crops only the gallery presentation and leaves the thumbnail asset, featured image and full-size viewer unchanged.
+
 ### B–D. Add a revision, reprocess, or add exposure data
 
 Find `id:'m33'` in [portfolio-data.js](./portfolio-data.js). It already has `broadband-drizzle` and `ha-enhanced`; do not create another object for M33. Convert the new original under a **new image basename**. Add a revision inside that object's `revisions` array with a stable new ID and number. Keep `primaryRevision:'ha-enhanced'` unless you deliberately want to change the gallery, viewer default and featured photograph.
