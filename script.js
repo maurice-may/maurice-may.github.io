@@ -1,7 +1,36 @@
-const grid = document.querySelector('#gallery-grid'), lightbox = document.querySelector('#lightbox');
+﻿const grid = document.querySelector('#gallery-grid'), lightbox = document.querySelector('#lightbox');
 const filters = document.querySelector('#gallery-filters'), viewerImage = document.querySelector('#lightbox-image');
 const imageWrap = document.querySelector('.lightbox-image-wrap'), infoButton = document.querySelector('.lightbox-info');
 let activeIndex = 0, activeRevision = '', category = 'All', featuredViewer = false, imageRequest = 0, directViewer = false;
+let viewerTier = 0, displayWidth = 0, displayHeight = 0, fullPending = false, fullFailed = false, currentImage = '';
+function loadTier(url, request, tier) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = url;
+  return image.decode().then(() => {
+    if (request !== imageRequest || tier <= viewerTier) return;
+    if (tier === 2) { displayWidth = image.naturalWidth; displayHeight = image.naturalHeight; }
+    const first = viewerTier === 0;
+    viewerTier = tier;
+    viewerImage.src = url;
+    if (first) requestAnimationFrame(() => { if (request === imageRequest) fitImage(image); });
+    if (tier === 2) maybeLoadFull();
+  }).catch(() => {
+    if (request !== imageRequest) return;
+    if (tier === 2) loadTier(`assets/images/full/${currentImage}.webp`, request, 3);
+    if (tier === 3) { fullPending = false; fullFailed = true; }
+  });
+}
+function maybeLoadFull() {
+  if (viewerTier !== 2 || fullPending || fullFailed || !displayWidth || !fitWidth) return;
+  const dpr = window.devicePixelRatio || 1;
+  // At native size the full image can still improve compression quality even
+  // when it has the same pixel dimensions as the display tier.
+  const factor = scale > 1.001 ? .995 : 1.005;
+  if (fitWidth * scale * dpr < displayWidth * factor && fitHeight * scale * dpr < displayHeight * factor) return;
+  fullPending = true;
+  loadTier(`assets/images/full/${currentImage}.webp`, imageRequest, 3);
+}
 const visible = () => portfolio.map((item, index) => ({item, index})).filter(({item}) => category === 'All' || item.category === category);
 function renderFilters() {
   filters.replaceChildren(...['All', ...new Set(portfolio.map(item => item.category))].map(name => {
@@ -27,7 +56,7 @@ function renderGallery() {
     const detail = document.createElement('p'); detail.textContent = [item.designation, item.version, distanceLabel(item.distance), item.revisions.length > 1 ? `${item.revisions.length} revisions` : ''].filter(Boolean).join(' · ');
     const title = document.createElement('h3'); title.textContent = item.title; caption.append(detail, title);
     const arrow = document.createElement('span'); arrow.className = 'view'; arrow.setAttribute('aria-hidden','true'); arrow.textContent = '↗';
-    button.append(img, caption, arrow); button.addEventListener('click', () => { featuredViewer = false; showImage(index); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage); }); return button;
+    button.append(img, caption, arrow); button.addEventListener('click', () => { featuredViewer = false; showImage(index); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(() => fitImage()); }); return button;
   }));
 }
 // Transform only the photograph. The controls and information stay fixed.
@@ -47,13 +76,15 @@ function drawImage() {
   panX = Math.max(-limitX, Math.min(limitX, panX)); panY = Math.max(-limitY, Math.min(limitY, panY));
   viewerImage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
   imageWrap.classList.toggle('is-zoomed', scale > 1.001); updateInfo();
+  maybeLoadFull();
 }
 function resetView() { scale = 1; panX = 0; panY = 0; pointers.clear(); gesture = null; drawImage(); }
-function fitImage() {
-  if (!viewerImage.naturalWidth || !lightbox.open) return;
+function fitImage(source = viewerImage) {
+  if (!source.naturalWidth || !lightbox.open) return;
   const rect = imageWrap.getBoundingClientRect();
-  const fit = Math.min(rect.width / viewerImage.naturalWidth, rect.height / viewerImage.naturalHeight, 1);
-  fitWidth = viewerImage.naturalWidth * fit; fitHeight = viewerImage.naturalHeight * fit;
+  const [width, height] = imageDimensions[currentImage] || [source.naturalWidth, source.naturalHeight];
+  const fit = Math.min(rect.width / width, rect.height / height, 1);
+  fitWidth = width * fit; fitHeight = height * fit;
   maxScale = Math.max(1, 1 / fit);
   viewerImage.style.width = `${fitWidth}px`; viewerImage.style.height = `${fitHeight}px`;
   resetView();
@@ -99,7 +130,6 @@ function endPointer(event) {
   gesture = remaining ? {x:remaining.x, y:remaining.y, panX, panY, moved:true} : null;
 }
 imageWrap.addEventListener('pointerup', endPointer); imageWrap.addEventListener('pointercancel', endPointer);
-viewerImage.addEventListener('load', fitImage);
 window.addEventListener('resize', () => { if (lightbox.open) fitImage(); });
 infoButton.addEventListener('click', () => { infoVisible = !infoVisible; updateInfo(); });
 const acquisitionDetails = document.createElement('details');
@@ -150,16 +180,12 @@ function showImage(index, revisionId = portfolioObjects[index].primaryRevision) 
     history.replaceState(history.state, '', url);
   }
   const revisionIndex = object.revisions.findIndex(revision => revision.id === revisionId);
+  const request = ++imageRequest;
+  viewerTier = 0; displayWidth = 0; displayHeight = 0; fullPending = false; fullFailed = false; currentImage = item.image;
   fitWidth = 0; fitHeight = 0; maxScale = 1; resetView(); infoVisible = true; updateInfo();
-  const request = ++imageRequest, url = `assets/images/full/${item.image}.webp`;
-  viewerImage.removeAttribute('src'); viewerImage.alt = '';
-  const loadingImage = new Image();
-  loadingImage.onload = () => {
-    if (request !== imageRequest) return;
-    viewerImage.alt = [item.title, item.version].filter(Boolean).join(' · ');
-    viewerImage.src = url;
-  };
-  loadingImage.src = url;
+  viewerImage.removeAttribute('src'); viewerImage.alt = [item.title, item.version].filter(Boolean).join(' · ');
+  loadTier(`assets/images/thumbnails/${item.image}.webp`, request, 1);
+  loadTier(`assets/images/display/${item.image}.webp`, request, 2);
   lightbox.setAttribute('aria-label', [item.title, item.version].filter(Boolean).join(' · '));
   document.querySelector('#lightbox-title').textContent = item.title;
   document.querySelector('#lightbox-designation').textContent = [item.designation, item.version, item.type].filter(Boolean).join(' · ');
@@ -221,7 +247,7 @@ desktopMedia.addEventListener('change', prepareFeaturedHero);
 prepareFeaturedHero();
 function openFeaturedHero() {
   featuredViewer = true;
-  showImage(portfolio.indexOf(desktopFeature)); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage);
+  showImage(portfolio.indexOf(desktopFeature)); lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(() => fitImage());
 }
 desktopHeroCaption.addEventListener('click', openFeaturedHero);
 mobileHeroCaption.addEventListener('click', openFeaturedHero);
@@ -260,5 +286,5 @@ const directIndex = portfolioObjects.findIndex(object => object.id === directObj
 if (directIndex !== -1 && (!directRevision || portfolioObjects[directIndex].revisions.some(revision => revision.id === directRevision))) {
   featuredViewer = true; showImage(directIndex, directRevision || portfolioObjects[directIndex].primaryRevision);
   directViewer = true;
-  lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(fitImage);
+  lightbox.showModal(); document.body.classList.add('viewer-open'); requestAnimationFrame(() => fitImage());
 }

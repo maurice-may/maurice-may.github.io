@@ -17,7 +17,7 @@ The commands below use the Windows Python launcher `py`. If it is not installed,
 
 ## Featured photograph
 
-One eligible object is selected randomly per page load, using its primary revision on both desktop and mobile. The selection stays fixed on resize. The hero uses the existing thumbnail WebP; the viewer uses the full-size image. Add settings inside the relevant revision in [portfolio-data.js](./portfolio-data.js), for example:
+One eligible object is selected randomly per page load, using its primary revision on both desktop and mobile. The selection stays fixed on resize. The hero uses the existing thumbnail WebP; the viewer progressively loads display and, when needed, full-size images. Add settings inside the relevant revision in [portfolio-data.js](./portfolio-data.js), for example:
 
 ```js
 hero: {
@@ -33,11 +33,13 @@ Positions are percentages, scale is a multiplier (minimum 1), and rotation is cl
 
 1. Keep a backup of the original and place a PNG or JPEG in the local `originals/` directory. This directory is ignored by Git and is not published; Git is not a backup for these files.
 2. Install Python and Pillow once: `py -m pip install Pillow` (or use your Python executable in place of `py`).
-3. Run `py scripts/convert-images.py`. It creates WebP files in `assets/images/thumbnails/` and `assets/images/full/`, and skips files whose outputs are newer than the source. To convert selected files only, pass their filenames in quotes, for example `py scripts/convert-images.py "my image.png"`.
+3. Run `py scripts/convert-images.py "my image.png"`. It creates missing WebPs in `assets/images/thumbnails/`, `assets/images/display/` and `assets/images/full/`. Existing outputs are never overwritten: choose a unique basename for each new source or replacement.
 4. Add an object to `portfolioObjects` in [portfolio-data.js](./portfolio-data.js), following an existing entry. Give it a stable unique `id`, a `primaryRevision` matching a revision's `id`, shared astronomical fields, and a `revisions` array. Put the photograph and acquisition fields inside the revision. Set `image` to the original filename without its extension, in lowercase with spaces replaced by hyphens (for example, `my-image`). Use a unique basename; PNG and JPEG files with the same basename would collide. Empty acquisition fields are not displayed.
 5. Review the result, then commit and push the site changes and generated WebP files. Do not commit the originals.
 
-The converter applies EXIF orientation, preserves embedded ICC profiles when present, resizes thumbnails to fit within 1200 × 1200 pixels with Lanczos resampling and encodes them as WebP quality 90, method 6. Full-size WebP uses lossless encoding, method 6. WebP stores 8-bit channels: 16-bit PNG sources are converted to 8-bit before encoding, so retain the originals for the complete source data. No sharpening or colour adjustments are applied. Delete or rename an output only if you intend to regenerate it; a newer output is otherwise reused.
+The converter applies EXIF orientation, preserves embedded ICC profiles when present, resizes thumbnails to fit within 1200 × 1200 and display images within 2560 × 2560 pixels using Lanczos, without upscaling. Both use WebP quality 90, method 6; full-size WebP uses lossless encoding, method 6. WebP stores 8-bit channels: retain originals for complete source data. No sharpening or colour adjustments are applied. Verify all three files and inspect the thumbnail and desktop/mobile hero framing before removing a public source; compare its hash with the preserved original first. Run the validator and check Git staging.
+
+For a replacement of an existing photograph, preserve the new source under a unique filename in `originals/`, verify the copy, generate all three files, and change only that revision's `image` basename. Keep its IDs, primary revision and acquisition data. Inspect the gallery, viewer and hero at desktop and mobile sizes; verify references before removing obsolete published assets. Keep previous originals locally. A new basename avoids stale browser caches.
 
 ## Acquisition metadata
 
@@ -77,7 +79,7 @@ The examples in this section are **templates**, not published objects or claimed
 
 ### A. Add an astronomical object
 
-1. Put a backed-up PNG or JPEG in ignored `originals/`. Install Pillow once with `py -m pip install Pillow`; run `py scripts/convert-images.py "my-image.png"`. The converter writes the thumbnail and full-size WebP files; see [Adding a photograph](#adding-a-photograph) for naming and preservation details. Use a new basename for a replacement published image to avoid stale caches.
+1. Put a backed-up PNG or JPEG in ignored `originals/`. Install Pillow once with `py -m pip install Pillow`; run `py scripts/convert-images.py "my-image.png"`. The converter writes the three WebP tiers and refreshes the full-size dimensions manifest; see [Adding a photograph](#adding-a-photograph). Use a new basename for a replacement published image to avoid stale caches.
 2. In [portfolio-data.js](./portfolio-data.js), add **one** object to `portfolioObjects`. Give it a unique ID, shared astronomical fields, a first revision and a `primaryRevision` matching that revision's ID. Use an existing category name to keep the current filters consistent. `image` is the generated basename without `.webp`.
 3. Add only known acquisition fields. Give each physical exposure group a unique dataset ID. The following structure is illustrative; replace the placeholder values and remove unknown fields rather than guessing:
 
@@ -135,7 +137,9 @@ From the repository folder in a terminal, start a local-only server:
 py -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000/validate.html` in a browser. It checks unique object/revision IDs, primary references, thumbnail and full-size paths, dataset IDs and accounting conflicts, a shared-dataset accounting fixture. It reports errors and warnings without changing files. Stop the server with Ctrl+C. The server exposes files in the local repository, including ignored drafts, to anyone who can access it: keep it bound to `127.0.0.1` and do not forward or publish it.
+Open `http://127.0.0.1:8000/validate.html` in a browser. It checks unique object/revision IDs, primary references, all three image paths, duplicate basenames, dataset IDs and accounting conflicts, and a shared-dataset accounting fixture. It reports errors and warnings without changing files. It cannot inspect unreferenced files or verify image integrity; review those separately. Stop the server with Ctrl+C. The server exposes files in the local repository, including ignored drafts, to anyone who can access it: keep it bound to `127.0.0.1` and do not forward or publish it.
+
+Run `py scripts/audit-images.py` locally as well. This read-only Pillow audit decodes the three referenced WebPs, checks their dimensions and aspect ratios, detects duplicate basenames, warns about unreferenced generated WebPs and possible public source photographs, and checks the full-size dimension manifest used by the viewer. It uses the documented single-quoted `image` metadata syntax; warnings require human review because it cannot establish every possible external or dynamic reference. It does not delete anything, inspect Git history, or assess artistic image quality. After manually changing full-size assets, refresh the manifest with `py scripts/audit-images.py --write-dimensions` and run the audit again. The converter refreshes it automatically.
 
 
 ## Deployment checklist

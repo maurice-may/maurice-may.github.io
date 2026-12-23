@@ -7,7 +7,7 @@
     const li = document.createElement('li'); li.className = kind; li.textContent = `${kind.toUpperCase()}: ${message}`; results.append(li);
   }
   const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-  const objects = new Map(), imageChecks = [];
+  const objects = new Map(), imageChecks = [], imageOwners = new Map();
   for (const object of portfolioObjects) {
     if (!slug.test(object.id || '') || objects.has(object.id)) report('error', `Object ID '${object.id}' is invalid or duplicated.`);
     objects.set(object.id, object);
@@ -18,7 +18,9 @@
       revisions.add(revision.id);
       if (!Number.isInteger(revision.number) || revision.number < 1) report('error', `${object.id}/${revision.id}: revision number must be a positive integer.`);
       if (!revision.image || !/^[a-z0-9._-]+$/.test(revision.image)) { report('error', `${object.id}/${revision.id}: invalid image basename.`); continue; }
-      for (const size of ['thumbnails', 'full']) {
+      if (imageOwners.has(revision.image)) report('warning', `${object.id}/${revision.id}: image basename also used by ${imageOwners.get(revision.image)}; verify this is intentional.`);
+      else imageOwners.set(revision.image, `${object.id}/${revision.id}`);
+      for (const size of ['thumbnails', 'display', 'full']) {
         const path = `assets/images/${size}/${revision.image}.webp`;
         imageChecks.push(fetch(path, {method:'HEAD'}).then(response => { if (!response.ok) report('error', `Missing ${path} for ${object.id}/${revision.id}.`); }).catch(() => report('error', `Could not check ${path}.`)));
       }

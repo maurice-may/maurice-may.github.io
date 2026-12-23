@@ -13,7 +13,7 @@
 
 ## Images and journal
 
-- Preserve local originals, and follow the existing WebP converter workflow for thumbnail and full-size assets. Do not unnecessarily recompress existing images. Use a new filename for a replacement published asset to avoid stale caches. Never delete originals without explicit permission.
+- Preserve local originals, and follow the WebP converter workflow for thumbnail, display and full-size assets. Verify original copies before removing public sources. Do not unnecessarily recompress existing images. Use a new filename for a replacement published asset to avoid stale caches. Never delete originals without explicit permission.
 - Use the Markdown journal generator and private draft workflow in `README.md`. Do not publish drafts accidentally or invent personal journal content. Validate object/revision relationships and regenerate published output when needed.
 
 ## Verification and Git
