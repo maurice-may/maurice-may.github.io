@@ -31,9 +31,9 @@ function maybeLoadFull() {
   fullPending = true;
   loadTier(`assets/images/full/${currentImage}.webp`, imageRequest, 3);
 }
-const visible = () => portfolio.map((item, index) => ({item, index})).filter(({item}) => category === 'All' || item.category === category);
+const visible = () => portfolio.map((item, index) => ({item, index})).filter(({item}) => category === 'All' || [item.category, ...(item.additionalCategories || [])].includes(category));
 function renderFilters() {
-  filters.replaceChildren(...['All', ...new Set(portfolio.map(item => item.category))].map(name => {
+  filters.replaceChildren(...['All', ...galleryCategories].map(name => {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = name;
     button.setAttribute('aria-pressed', String(category === name));
     button.addEventListener('click', () => { category = name; renderFilters(); renderGallery(); }); return button;

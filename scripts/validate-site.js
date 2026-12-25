@@ -11,6 +11,9 @@
   for (const object of portfolioObjects) {
     if (!slug.test(object.id || '') || objects.has(object.id)) report('error', `Object ID '${object.id}' is invalid or duplicated.`);
     objects.set(object.id, object);
+    const extraCategories = object.additionalCategories ?? [];
+    const memberships = [object.category, ...(Array.isArray(extraCategories) ? extraCategories : [])];
+    if (!Array.isArray(extraCategories) || memberships.some(name => !galleryCategories.includes(name)) || new Set(memberships).size !== memberships.length) report('error', `${object.id}: invalid or duplicated gallery category.`);
     if (!Array.isArray(object.revisions) || !object.revisions.length) { report('error', `${object.id}: add at least one revision.`); continue; }
     const revisions = new Set();
     for (const revision of object.revisions) {
