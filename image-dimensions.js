@@ -52,9 +52,9 @@ const imageDimensions = {
     3008,
     3008
   ],
-  "ngc281-pacman": [
-    2571,
-    2571
+  "ngc281-pacman-luminance-2026": [
+    2613,
+    2613
   ],
   "ngc6888-revision": [
     2524,
